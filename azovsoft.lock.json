@@ -6,6 +6,6 @@
     "core/scripts/lock.mjs": "266c4629e6f41f528e9a9bb5264c94211e867042649fc67e192ae76e64b8a584",
     "core/scripts/run-fixtures.mjs": "c41d18ba3dc9ffdc1cbb840cdb95659d5e5c98a86b96ef68491aeeb3eb777715",
     "core/scripts/validate-schemas.mjs": "57c1ce2c2d344abca279c7ce4265e728f9447c18135a3b046574e0e80d215b0a",
-    "package.json": "1fb8b460b2c7ecd31e6040971829a5684e29abe9b2199ae4c4e2179b44367f7a"
+    "package.json": "b0421775142b3ebf69cb2130ea3832174f6caeee02ed79a248fe46b77734e993"
   }
 }

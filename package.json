@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node core/scripts/validate-schemas.mjs && node core/scripts/run-fixtures.mjs && node core/checks/check-lock.mjs",
+    "test": "node core/scripts/validate-schemas.mjs && node core/scripts/run-fixtures.mjs && node core/checks/check-lock.mjs && node --test core/deck/test/store.test.mjs core/deck/test/server.test.mjs core/deck/test/template.test.mjs core/deck/test/paths.test.mjs core/deck/test/launcher.test.mjs core/deck/test/e2e.test.mjs",
     "lock": "node core/scripts/lock.mjs"
   },
   "devDependencies": {

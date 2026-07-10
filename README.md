@@ -9,6 +9,15 @@ Design: ../factory/docs/2026-07-10-harness-design-draft.md (v0.3).
 - `npm run lock` — regenerate azovsoft.lock.json after changing core scripts.
 - OpenSpec CLI verified: @fission-ai/openspec@1.6.0 (2026-07-10).
 
+## Decision Deck (M1a)
+Every human interaction in the pipeline goes through a deck — never chat.
+- Launch: `node core/deck/deck.mjs --deck <dir>` where `<dir>` contains `deck.json` (azovsoft/deck schema).
+  Prints `{"url","deck_dir","pid"}`; opens the browser (darwin). Exit: 0=submitted, 3=timeout, 2=invalid.
+- Session bridge (files in the deck dir): human clarifications append to `inbox.jsonl`;
+  the session answers by appending `{"item_id","text"}` lines to `outbox.jsonl` (pushed live to the browser via SSE);
+  Submit writes `decisions/<ts>.json` (azovsoft/decision schema) and the server self-terminates.
+- Lifecycle: open → clarifying↻ → submitted → closed.
+
 ## Install into Claude Code (local)
 In any Claude Code session:
 1. `/plugin marketplace add /Users/vladf/effortless_studio/azovsoft`
