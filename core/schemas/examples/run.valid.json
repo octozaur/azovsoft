@@ -1,0 +1,1 @@
+{ "run_id": "run-001", "change_id": "add-daily-draw", "tier": "T2", "gates": [{ "gate": "G0", "result": "PASS", "scope_n": 3 }, { "gate": "G2", "result": "NOT_EARNED", "scope_n": 0 }] }

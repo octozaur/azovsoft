@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "azovsoft/lesson",
+  "type": "object",
+  "required": ["id", "date", "phase", "symptom", "root_cause", "class", "fix", "prevention", "status"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^L-[0-9]{4}$" },
+    "date": { "type": "string" },
+    "change_id": { "type": "string" },
+    "phase": { "enum": ["P0", "P1", "P2", "P3", "P4", "P5"] },
+    "symptom": { "type": "string", "minLength": 1 },
+    "root_cause": { "type": "string", "minLength": 1 },
+    "class": { "enum": ["code", "harness", "process"] },
+    "fix": { "type": "string", "minLength": 1 },
+    "prevention": {
+      "type": "object", "required": ["type", "ref"],
+      "properties": {
+        "type": { "enum": ["rule", "hook", "eval", "checklist"] },
+        "ref": { "type": "string", "minLength": 1 }
+      }
+    },
+    "fixtures": {
+      "type": "object", "required": ["red", "green"],
+      "properties": { "red": { "type": "string" }, "green": { "type": "string" } }
+    },
+    "status": { "enum": ["draft", "proven", "upstreamed"] }
+  },
+  "if": { "properties": { "status": { "const": "proven" } } },
+  "then": { "required": ["id", "date", "phase", "symptom", "root_cause", "class", "fix", "prevention", "status", "fixtures"] }
+}

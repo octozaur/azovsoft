@@ -1,0 +1,1 @@
+{ "id": "Q-ARC-001", "phase": "P0", "title": "Який тип застосунку?", "blocking": true, "impact": "визначає memory budget", "options": [{ "label": "device app", "recommended": true }, { "label": "widget" }] }

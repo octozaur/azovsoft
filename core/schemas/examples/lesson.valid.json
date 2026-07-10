@@ -1,0 +1,1 @@
+{ "id": "L-0001", "date": "2026-07-10", "phase": "P2", "symptom": "glance-scope compile errors", "root_cause": "getInitialView referenced foreground classes in a (:glance) app class", "class": "harness", "fix": "added (:typecheck(disableGlanceCheck)) guidance", "prevention": { "type": "rule", "ref": "templates/constitution-product.md#glance" }, "status": "draft" }

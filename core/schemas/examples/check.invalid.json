@@ -1,0 +1,1 @@
+{ "name": "check-json-valid", "tier": "blocking", "description": "x", "script": "core/checks/check-json-valid.mjs", "fixtures": "f" }

@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "azovsoft/check",
+  "type": "object",
+  "required": ["name", "tier", "description", "script", "fixtures"],
+  "properties": {
+    "name": { "type": "string", "pattern": "^check-[a-z0-9-]+$" },
+    "tier": { "enum": ["experimental", "soft", "hard"] },
+    "description": { "type": "string", "minLength": 1 },
+    "script": { "type": "string", "pattern": "\\.mjs$" },
+    "fixtures": { "type": "string" },
+    "promoted_at": { "type": "string" },
+    "changelog": { "type": "array", "items": { "type": "string" } }
+  }
+}

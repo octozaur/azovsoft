@@ -1,0 +1,1 @@
+{ "id": "L-0002", "date": "2026-07-10", "phase": "P2", "symptom": "x", "root_cause": "y", "class": "code", "fix": "z", "prevention": { "type": "rule", "ref": "r" }, "status": "proven" }

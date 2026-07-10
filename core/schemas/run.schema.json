@@ -1,0 +1,26 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "azovsoft/run",
+  "type": "object",
+  "required": ["run_id", "change_id", "gates"],
+  "properties": {
+    "run_id": { "type": "string" },
+    "change_id": { "type": "string" },
+    "started_at": { "type": "string" },
+    "ended_at": { "type": "string" },
+    "tier": { "enum": ["T1", "T2", "T3"] },
+    "gates": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["gate", "result", "scope_n"],
+        "properties": {
+          "gate": { "enum": ["G0", "G1", "G2", "G3"] },
+          "result": { "enum": ["PASS", "FAIL", "NOT_EARNED", "SKIP_PENDING"] },
+          "scope_n": { "type": "integer", "minimum": 0 },
+          "evidence": { "type": "string" }
+        }
+      }
+    },
+    "decisions": { "type": "array", "items": { "type": "string" } }
+  }
+}

@@ -1,0 +1,1 @@
+{ "name": "check-json-valid", "tier": "hard", "description": "all JSON files must parse", "script": "core/checks/check-json-valid.mjs", "fixtures": "core/checks/fixtures/check-json-valid" }
