@@ -1,1 +1,14 @@
-[]
+[
+  {
+    "id": "L-0001",
+    "date": "2026-07-10",
+    "change_id": "m0-bootstrap",
+    "phase": "P0",
+    "symptom": "plugin manifest installed with missing author/description metadata (2 validate warnings)",
+    "root_cause": "manifest templates lacked user-visible metadata fields and plugin validation ran only at milestone end, not at repo creation",
+    "class": "harness",
+    "fix": "added author to plugin.json and marketplace description (commit a8e8204)",
+    "prevention": { "type": "checklist", "ref": "run `claude plugin validate .` in P0 loop-install, before first commit" },
+    "status": "draft"
+  }
+]

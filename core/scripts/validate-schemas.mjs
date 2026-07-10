@@ -9,11 +9,27 @@ if (schemas.length === 0) { console.error("NOT-EARNED: zero schemas"); process.e
 let failed = 0;
 for (const s of schemas) {
   const name = s.replace(".schema.json", "");
-  const validate = ajv.compile(JSON.parse(readFileSync(`${SDIR}/${s}`, "utf8")));
+  let validate;
+  try {
+    const schemaSrc = JSON.parse(readFileSync(`${SDIR}/${s}`, "utf8"));
+    validate = ajv.compile(schemaSrc);
+  } catch (e) {
+    console.error(`FAIL ${name}: schema error: ${e.message}`);
+    failed++;
+    continue;
+  }
   for (const [suffix, want] of [["valid", true], ["invalid", false]]) {
     const ex = `${EDIR}/${name}.${suffix}.json`;
     if (!existsSync(ex)) { console.error(`FAIL ${name}: missing example ${suffix}`); failed++; continue; }
-    const got = validate(JSON.parse(readFileSync(ex, "utf8")));
+    let data;
+    try {
+      data = JSON.parse(readFileSync(ex, "utf8"));
+    } catch (e) {
+      console.error(`FAIL ${name}.${suffix}: parse error: ${e.message}`);
+      failed++;
+      continue;
+    }
+    const got = validate(data);
     const ok = got === want;
     console.log(`${ok ? "PASS" : "FAIL"} ${name}.${suffix} (valid=${got}, want ${want})`);
     if (!ok) failed++;

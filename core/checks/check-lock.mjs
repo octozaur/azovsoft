@@ -6,7 +6,20 @@ const dirIdx = process.argv.indexOf("--dir");
 const root = dirIdx > -1 ? process.argv[dirIdx + 1] : ".";
 const lockPath = join(root, "azovsoft.lock.json");
 if (!existsSync(lockPath)) { console.error("NOT-EARNED: azovsoft.lock.json absent"); process.exit(3); }
-const locked = JSON.parse(readFileSync(lockPath, "utf8")).files;
+
+let locked;
+try {
+  const raw = JSON.parse(readFileSync(lockPath, "utf8"));
+  if (!raw || typeof raw.files !== "object" || Array.isArray(raw.files)) {
+    console.error("FAIL: azovsoft.lock.json malformed");
+    process.exit(2);
+  }
+  locked = raw.files;
+} catch (e) {
+  console.error("FAIL: azovsoft.lock.json malformed");
+  process.exit(2);
+}
+
 const actual = {};
 for (const base of ["core/checks", "core/scripts"]) {
   const abs = join(root, base);
@@ -20,6 +33,13 @@ for (const base of ["core/checks", "core/scripts"]) {
     }
   })(abs, base);
 }
+
+// Vacuous-pass fix: both empty is NOT-EARNED
+if (Object.keys(locked).length === 0 && Object.keys(actual).length === 0) {
+  console.error("NOT-EARNED: nothing locked, nothing verified");
+  process.exit(3);
+}
+
 let bad = 0;
 for (const [f, h] of Object.entries(locked)) {
   if (!actual[f]) { console.error(`FAIL removed: ${f}`); bad++; }
