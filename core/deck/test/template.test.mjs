@@ -1,0 +1,22 @@
+import { test } from "node:test";
+import assert from "node:assert";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { DeckStore } from "../store.mjs";
+import { createDeckServer } from "../server.mjs";
+
+test("GET / serves template with title and required UI hooks", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "decktpl-"));
+  writeFileSync(join(dir, "deck.json"), JSON.stringify({
+    deck_id: "d", mode: "questions", title: "ТестДек",
+    items: [{ id: "Q-1", title: "q?", options: [{ label: "A" }] }]
+  }));
+  const { server, close } = createDeckServer(new DeckStore(dir));
+  await new Promise((r) => server.listen(0, r));
+  const html = await (await fetch(`http://127.0.0.1:${server.address().port}/`)).text();
+  assert.ok(html.includes("ТестДек"));                          // title injected
+  for (const marker of ['id="items"', 'id="submit"', "EventSource", "/api/state", "/api/clarify", "/api/submit"])
+    assert.ok(html.includes(marker), `missing: ${marker}`);
+  close();
+});

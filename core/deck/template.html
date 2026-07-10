@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title><!--DECK_TITLE--> · AzovSoft Deck</title>
+<style>
+:root{--ink:#0b1220;--ink2:#0f1830;--line:#1d2c4f;--line2:#294070;--cyan:#69d2ff;
+--amber:#ffb454;--green:#7fd88f;--paper:#dfe9f7;--dim:#93a5c4;--mute:#5b6b8c;
+--mono:ui-monospace,SFMono-Regular,Menlo,monospace;--ui:-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:
+linear-gradient(rgba(41,64,112,.12) 1px,transparent 1px),
+linear-gradient(90deg,rgba(41,64,112,.12) 1px,transparent 1px),var(--ink);
+background-size:44px 44px;color:var(--paper);font-family:var(--ui)}
+.page{max-width:860px;margin:0 auto;padding:40px 24px 120px}
+h1{font-size:22px;color:#fff;margin:0 0 6px}
+.sub{color:var(--dim);font:13px/1.6 var(--ui);margin:0 0 8px}
+.mode{display:inline-block;font:600 10px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;
+color:var(--cyan);border:1px solid var(--line2);border-radius:4px;padding:6px 10px;margin-bottom:24px}
+.item{border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:8px;
+background:rgba(15,24,48,.7);padding:20px 22px;margin-bottom:18px}
+.item h2{font-size:15.5px;color:#fff;margin:0}
+.item .ctx{color:var(--dim);font-size:13px;margin:8px 0 0;line-height:1.6}
+.item .impact{color:var(--mute);font:italic 12px/1.5 var(--ui);margin:6px 0 0}
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.opt{display:block;text-align:left;width:100%;padding:11px 14px;border:1px solid var(--line2);
+border-radius:6px;background:var(--ink2);color:var(--paper);font:14px/1.4 var(--ui);cursor:pointer}
+.opt small{display:block;color:var(--mute);margin-top:3px}
+.opt.rec::after{content:"· recommended";color:var(--green);font:600 10px/1 var(--mono);margin-left:8px}
+.opt.sel{border-color:var(--cyan);background:rgba(105,210,255,.1)}
+.free{width:100%;margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;
+background:#0a101f;color:var(--paper);font:13px/1.4 var(--ui)}
+.thread{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+.msg{font:13px/1.55 var(--ui);padding:8px 12px;border-radius:6px;margin-bottom:8px;max-width:92%}
+.msg.human{background:rgba(255,180,84,.1);border:1px solid rgba(255,180,84,.3)}
+.msg.session{background:rgba(105,210,255,.08);border:1px solid var(--line2)}
+.msg b{font:600 10px/1 var(--mono);letter-spacing:.15em;text-transform:uppercase;display:block;margin-bottom:4px}
+.msg.human b{color:var(--amber)}.msg.session b{color:var(--cyan)}
+.clarrow{display:flex;gap:8px;margin-top:6px}
+.clarrow input{flex:1}
+.btn{padding:10px 18px;border:1px solid var(--line2);border-radius:6px;background:var(--ink2);
+color:var(--cyan);font:600 12px/1 var(--mono);letter-spacing:.08em;cursor:pointer}
+#submit{position:fixed;bottom:24px;right:24px;padding:16px 30px;font-size:13px;
+border-color:var(--green);color:var(--green);background:var(--ink2);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#overlay{display:none;position:fixed;inset:0;background:rgba(11,18,32,.93);z-index:9;
+place-items:center;text-align:center;color:var(--green);font:600 18px/1.8 var(--mono)}
+#overlay.on{display:grid}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1 id="title"></h1><p class="sub" id="context"></p><span class="mode" id="mode"></span>
+  <div id="items"></div>
+</div>
+<button id="submit" class="btn">SUBMIT →</button>
+<div id="overlay"><div>✓ SUBMITTED<br><small style="color:var(--dim)">відповіді передані в сесію · сервер закривається · вкладку можна закрити</small></div></div>
+<script>
+const chosen = {}, notes = {}, customs = {};
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function threadHtml(it) {
+  return (it.clarification_thread || []).map((m) =>
+    `<div class="msg ${m.author}"><b>${m.author === "human" ? "ти" : "сесія"}</b>${esc(m.text)}</div>`).join("");
+}
+function render(deck) {
+  document.getElementById("title").textContent = deck.title;
+  document.getElementById("context").textContent = deck.context_md || "";
+  document.getElementById("mode").textContent = "mode: " + deck.mode;
+  document.getElementById("items").innerHTML = deck.items.map((it) => `
+    <div class="item" id="item-${esc(it.id)}">
+      <h2>${esc(it.id)} · ${esc(it.title)}</h2>
+      ${it.context ? `<p class="ctx">${esc(it.context)}</p>` : ""}
+      ${it.impact ? `<p class="impact">впливає на: ${esc(it.impact)}</p>` : ""}
+      <div class="opts">${it.options.map((o) => `
+        <button class="opt${o.recommended ? " rec" : ""}" data-item="${esc(it.id)}" data-label="${esc(o.label)}">
+          ${esc(o.label)}${o.description ? `<small>${esc(o.description)}</small>` : ""}
+        </button>`).join("")}
+      </div>
+      ${it.allow_custom === false ? "" :
+        `<input class="free" placeholder="свій варіант (перевизначає вибір)" data-custom="${esc(it.id)}">`}
+      <input class="free" placeholder="нотатка (необов'язково)" data-note="${esc(it.id)}">
+      <div class="thread">
+        <div id="thread-${esc(it.id)}">${threadHtml(it)}</div>
+        <div class="clarrow">
+          <input class="free" placeholder="уточнення до сесії…" data-clar="${esc(it.id)}">
+          <button class="btn" data-send="${esc(it.id)}">→</button>
+        </div>
+      </div>
+    </div>`).join("");
+}
+async function main() {
+  const deck = await (await fetch("/api/state")).json();
+  render(deck);
+  if (deck.submitted) document.getElementById("overlay").classList.add("on");
+
+  document.body.addEventListener("click", async (e) => {
+    const opt = e.target.closest(".opt");
+    if (opt) {
+      chosen[opt.dataset.item] = opt.dataset.label;
+      opt.parentElement.querySelectorAll(".opt").forEach((b) => b.classList.remove("sel"));
+      opt.classList.add("sel");
+    }
+    const send = e.target.closest("[data-send]");
+    if (send) {
+      const id = send.dataset.send;
+      const input = document.querySelector(`[data-clar="${id}"]`);
+      if (!input.value.trim()) return;
+      await fetch("/api/clarify", { method: "POST", body: JSON.stringify({ item_id: id, text: input.value }) });
+      document.getElementById("thread-" + id).insertAdjacentHTML("beforeend",
+        `<div class="msg human"><b>ти</b>${esc(input.value)}</div>`);
+      input.value = "";
+    }
+  });
+  document.body.addEventListener("input", (e) => {
+    if (e.target.dataset.note) notes[e.target.dataset.note] = e.target.value;
+    if (e.target.dataset.custom) customs[e.target.dataset.custom] = e.target.value;
+  });
+  document.getElementById("submit").addEventListener("click", async () => {
+    const answers = deck.items.map((it) => ({
+      question_id: it.id,
+      choice: (customs[it.id] || "").trim() || chosen[it.id] || it.default || "",
+      ...( (customs[it.id] || "").trim() ? { custom_text: customs[it.id].trim() } : {} ),
+      ...( (notes[it.id] || "").trim() ? { note: notes[it.id].trim() } : {} ),
+    }));
+    const r = await fetch("/api/submit", { method: "POST", body: JSON.stringify({ answers }) });
+    if (r.ok) document.getElementById("overlay").classList.add("on");
+  });
+  const es = new EventSource("/api/events");
+  es.addEventListener("clarification", (e) => {
+    const { item_id, entry } = JSON.parse(e.data);
+    document.getElementById("thread-" + item_id).insertAdjacentHTML("beforeend",
+      `<div class="msg session"><b>сесія</b>${esc(entry.text)}</div>`);
+  });
+  es.addEventListener("submitted", () => document.getElementById("overlay").classList.add("on"));
+}
+main();
+</script>
+</body>
+</html>
