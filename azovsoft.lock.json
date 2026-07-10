@@ -12,6 +12,7 @@
     "core/deck/server.mjs": "17a592fdd355f484ee393979b9121e4bf8dfbb8f3306850140c3f6facfbd13fe",
     "core/deck/store.mjs": "f279894b78ee2d6dce190489b3ab67c6f7837db7b17335ff56194d4b4a8ebfa5",
     "core/deck/template.html": "e656991f7f79b82316eccf90071b913252886cd6ba685f7c2302c24aa59863d7",
-    "package.json": "803b2afb005c7d0d3b9e7b0c74d3abe308a153d45884ac4f25d4fc6fd56099b2"
+    "core/deck/watch-inbox.mjs": "3cb6569e87bd101f272ee8e46cf69ff59666f21f6d553b8f9cd21930f7902c8b",
+    "package.json": "ac7bd6c00a1d6cb22755b683c6ba0c1387032a18a1023ffaed0f8a74f9a607cc"
   }
 }

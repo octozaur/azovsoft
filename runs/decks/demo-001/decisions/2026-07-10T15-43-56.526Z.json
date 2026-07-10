@@ -1,0 +1,15 @@
+{
+  "deck_id": "deck-m1b-pilot",
+  "mode": "questions",
+  "submitted_at": "2026-07-10T15:43:56.526Z",
+  "answers": [
+    {
+      "question_id": "Q-M1B-001",
+      "choice": "Міні-проєкт від фабрики"
+    },
+    {
+      "question_id": "Q-M1B-002",
+      "choice": "garmin"
+    }
+  ]
+}
