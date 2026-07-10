@@ -26,7 +26,7 @@ monkeydo "bin/$APP-test.prg" "$DEVICE" -t | tee "$LOG"
 MD_EXIT=${PIPESTATUS[0]}
 set -o pipefail
 [ "$MD_EXIT" -eq 0 ] || { echo "FAIL: monkeydo exited $MD_EXIT" >&2; rm -f "$LOG"; exit 2; }
-grep -q "PASSED" "$LOG" || { echo "FAIL: unit tests" >&2; rm -f "$LOG"; exit 2; }
+grep -qE '^PASSED \(' "$LOG" && ! grep -qE '^(FAILED|ERROR)' "$LOG" || { echo "FAIL: unit tests (summary not clean-PASSED)" >&2; rm -f "$LOG"; exit 2; }
 rm -f "$LOG"
 echo "== verify green =="
 exit 0

@@ -16,7 +16,7 @@ AZOV="${CLAUDE_PLUGIN_ROOT:-/Users/vladf/effortless_studio/azovsoft}"
    - таблиця escrow: КОЖНА вимога → метод із closed vocabulary СТЕКУ (див. STACK.md; фантомний метод заборонений — якщо механізму нема, вимога переформульовується або метод = manual-visual чесно);
    - конкретні тести (файли/назви) для детермінованого; те, що перевірить людина в G3 — явно позначене;
    - trajectory-очікування: тести спершу (red observed), verify.sh зелений перед комітом, жодних змін gate-скриптів.
-6. Самоперевірка покриття: кожна вимога має рядок escrow; кожен таск веде до вимог. `npx openspec validate` якщо доступно.
+6. Самоперевірка покриття: кожна вимога має рядок escrow; кожен таск веде до вимог. `npx --prefix "$AZOV" openspec validate` якщо доступно.
 7. **G2**: deck (mode: approval) — items = розділи плану (proposal / deltas / design / tasks / eval-spec), кожен з options [Approve / Request changes] + поле уточнень. → **azovsoft:ask**.
 8. Request changes → внеси правки → повторний G2 (новий deck_id -rev2). Approve всіх секцій → запиши G2 PASS у run.json.
 
