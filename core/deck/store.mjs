@@ -32,20 +32,32 @@ export class DeckStore {
     const buf = readFileSync(this.outboxPath);          // Buffer, byte-accurate
     if (buf.length <= this.outboxOffset) return [];
     const raw = buf.subarray(this.outboxOffset).toString("utf8");
-    this.outboxOffset = buf.length;
+    // Only consume complete lines: find the last "\n" in the unread slice.
+    // If none, the entire slice is a partial line — wait for next poll.
+    const lastNl = raw.lastIndexOf("\n");
+    if (lastNl === -1) return [];
+    // Advance offset only past that last newline (byte-accurate via Buffer).
+    this.outboxOffset += Buffer.byteLength(raw.slice(0, lastNl + 1), "utf8");
+    const complete = raw.slice(0, lastNl);
     const applied = [];
-    for (const line of raw.split("\n")) {
+    for (const line of complete.split("\n")) {
       if (!line.trim()) continue;
-      const { item_id, text } = JSON.parse(line);
-      const entry = { author: "session", text, ts: new Date().toISOString() };
-      this.#item(item_id).clarification_thread.push(entry);
-      applied.push({ item_id, entry });
+      try {
+        const { item_id, text } = JSON.parse(line);
+        const entry = { author: "session", text, ts: new Date().toISOString() };
+        this.#item(item_id).clarification_thread.push(entry);
+        applied.push({ item_id, entry });
+      } catch (e) {
+        console.error(`deck: skipping bad outbox line: ${line.slice(0, 120)}`);
+      }
     }
     if (applied.length) this.#persist();
     return applied;
   }
   submit(answers) {
     if (this.isSubmitted()) throw new Error("already submitted");
+    if (!Array.isArray(answers) || answers.some(a => !a || typeof a.question_id !== "string" || typeof a.choice !== "string"))
+      throw new Error("invalid answers");
     mkdirSync(this.decisionsDir, { recursive: true });
     const decision = {
       deck_id: this.deck.deck_id, mode: this.deck.mode,

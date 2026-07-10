@@ -18,6 +18,20 @@ if (!deckDir || !existsSync(join(deckDir, "deck.json"))) {
 }
 let store;
 try { store = new DeckStore(deckDir); } catch (e) { console.error(`FAIL: ${e.message}`); process.exit(2); }
+{
+  const d = store.state();
+  const validStructure =
+    d && typeof d.deck_id === "string" && d.deck_id.length > 0 &&
+    typeof d.title === "string" && d.title.length > 0 &&
+    typeof d.mode === "string" &&
+    Array.isArray(d.items) && d.items.length > 0 &&
+    d.items.every(it =>
+      it && typeof it.id === "string" && it.id.length > 0 &&
+      typeof it.title === "string" && it.title.length > 0 &&
+      Array.isArray(it.options) && it.options.length > 0
+    );
+  if (!validStructure) { console.error("FAIL: deck.json structurally invalid"); process.exit(2); }
+}
 if (store.isSubmitted()) { console.error("FAIL: deck already submitted"); process.exit(2); }
 
 const timer = setTimeout(() => {

@@ -57,3 +57,15 @@ test("submit → 200, onSubmitted fires, later clarify → 409", async () => {
   assert.strictEqual(r2.status, 409);
   close();
 });
+
+test("submit with empty body → 400 and deck not submitted", async () => {
+  const { close, store, port } = await boot();
+  const r = await fetch(`http://127.0.0.1:${port}/api/submit`, {
+    method: "POST", body: "{}"
+  });
+  assert.strictEqual(r.status, 400);
+  // Deck must NOT be submitted after the rejected call
+  const st = await (await fetch(`http://127.0.0.1:${port}/api/state`)).json();
+  assert.ok(!st.submitted);
+  close();
+});

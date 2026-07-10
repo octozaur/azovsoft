@@ -47,3 +47,11 @@ test("already-submitted deck → exit 2", async () => {
   const code = await new Promise((res) => p.on("exit", res));
   assert.strictEqual(code, 2);
 });
+
+test("structurally invalid deck.json → exit 2", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "launch-"));
+  writeFileSync(join(dir, "deck.json"), JSON.stringify({ deck_id: "x" }));
+  const p = spawn("node", [LAUNCHER, "--deck", dir, "--no-open"]);
+  const code = await new Promise((res) => p.on("exit", res));
+  assert.strictEqual(code, 2);
+});

@@ -59,3 +59,36 @@ test("addClarification with unknown item id throws", () => {
   const s = new DeckStore(dir);
   assert.throws(() => s.addClarification("NOPE", "x"), /unknown item/);
 });
+
+test("readNewOutbox skips bad lines and partial tails without crashing", () => {
+  const s = new DeckStore(dir);
+  // Write: valid line, malformed JSON, unknown item_id, and a partial line (no trailing newline)
+  const partial = '{"item_id":"Q-1","text":"Неповний ряд — кириличний текст їжак';
+  writeFileSync(
+    join(dir, "outbox.jsonl"),
+    JSON.stringify({ item_id: "Q-1", text: "перша" }) + "\n" +
+    "NOT_VALID_JSON\n" +
+    JSON.stringify({ item_id: "UNKNOWN-999", text: "no such item" }) + "\n" +
+    partial  // no trailing newline — partial line
+  );
+  // Should apply exactly 1 (the first valid line); bad lines skipped; partial line held back
+  const applied = s.readNewOutbox();
+  assert.strictEqual(applied.length, 1);
+  assert.strictEqual(applied[0].item_id, "Q-1");
+
+  // Now complete the partial line and add a second valid line
+  appendFileSync(join(dir, "outbox.jsonl"), '" }\n' + JSON.stringify({ item_id: "Q-1", text: "друга" }) + "\n");
+  const applied2 = s.readNewOutbox();
+  // Completed partial + new valid line = 2 entries
+  assert.strictEqual(applied2.length, 2);
+});
+
+test("submit rejects invalid answers", () => {
+  const s = new DeckStore(dir);
+  // {} is not an array
+  assert.throws(() => s.submit({}), /invalid answers/);
+  // missing choice
+  assert.throws(() => s.submit([{ question_id: "Q-1" }]), /invalid answers/);
+  // deck must NOT be marked submitted after rejection
+  assert.strictEqual(s.isSubmitted(), false);
+});
