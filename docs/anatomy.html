@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AzovSoft — анатомія і лайфсайкли</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Archivo+Expanded:wght@500;600;700&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap');
+:root{
+  --ink:#0b1220;--ink2:#0f1830;--line:#1d2c4f;--line2:#294070;
+  --cyan:#69d2ff;--cyan-dim:#3a7ca6;--amber:#ffb454;--amber-dim:#8a6430;
+  --green:#7fd88f;--green-dim:#3f6b47;--red:#e07a7a;
+  --paper:#dfe9f7;--dim:#93a5c4;--mute:#5b6b8c;
+  --fd:"Archivo Expanded","Archivo",sans-serif;--fu:"Archivo",sans-serif;--fm:"IBM Plex Mono",monospace;
+}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{
+  background:
+    linear-gradient(rgba(41,64,112,.13) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(41,64,112,.13) 1px,transparent 1px),
+    radial-gradient(ellipse 80% 50% at 50% -10%,#14224a 0%,transparent 60%),var(--ink);
+  background-size:44px 44px,44px 44px,auto,auto;
+  color:var(--paper);font-family:var(--fu);
+}
+.page{max-width:1200px;margin:0 auto;padding:0 40px 120px}
+code{font:500 .9em var(--fm);color:var(--cyan);background:rgba(105,210,255,.08);padding:1px 6px;border-radius:4px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.fade{animation:fadeUp .5s cubic-bezier(.2,.7,.2,1) both}
+
+/* hero */
+.hero{padding:72px 0 16px}
+h1{margin:18px 0 8px;font:700 clamp(30px,4vw,50px)/1.05 var(--fd);color:#fff}
+h1 .a{color:var(--cyan)}
+.sub{margin:12px 0 0;max-width:820px;font:400 16px/1.65 var(--fu);color:var(--dim)}
+.sub b{color:var(--paper)}
+.stamp{display:inline-block;border:1.5px dashed var(--cyan-dim);color:var(--cyan);font:600 10.5px/1 var(--fm);letter-spacing:.26em;text-transform:uppercase;padding:8px 14px;border-radius:4px}
+.stats{display:flex;gap:30px;margin-top:26px;flex-wrap:wrap}
+.st{border-left:1px solid var(--line2);padding-left:14px}
+.st .n{font:700 22px/1 var(--fd);color:var(--cyan)}
+.st .l{font:400 10px/1.5 var(--fm);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-top:5px}
+.warn{margin-top:26px;max-width:840px;border:1px solid var(--amber-dim);border-left:4px solid var(--amber);border-radius:8px;background:rgba(255,180,84,.06);padding:14px 18px;font:400 14px/1.6 var(--fu);color:var(--dim)}
+.warn b{color:var(--amber)}
+
+/* sections */
+section{margin-top:88px}
+.shead{display:flex;align-items:baseline;gap:16px}
+.snum{font:600 13px/1 var(--fm);color:var(--cyan);letter-spacing:.1em}
+h2{margin:0;font:700 clamp(20px,2.4vw,30px)/1.15 var(--fd);color:#fff}
+.rule{height:1px;margin-top:16px;background:linear-gradient(90deg,var(--line2),transparent 75%)}
+.ssub{margin:14px 0 0;max-width:820px;font:400 14.5px/1.65 var(--fu);color:var(--dim)}
+.ssub b{color:var(--paper)}
+
+/* file map */
+.fmap{margin-top:32px;display:flex;flex-direction:column;gap:10px}
+.fgroup{border:1px solid var(--line);border-radius:10px;background:rgba(15,24,48,.6);overflow:hidden}
+.fgroup>.gh{padding:13px 20px;background:rgba(29,44,79,.35);font:700 12px/1 var(--fm);letter-spacing:.14em;color:var(--cyan)}
+.fgroup>.gh small{color:var(--mute);font-weight:400;letter-spacing:.04em;margin-left:12px;text-transform:none}
+.frow{display:grid;grid-template-columns:290px 1fr;gap:16px;padding:12px 20px;border-top:1px solid rgba(29,44,79,.5)}
+.frow .fp{font:500 12.5px/1.5 var(--fm);color:var(--paper)}
+.frow .fp small{display:block;color:var(--mute);font-size:10px;letter-spacing:.08em;margin-top:3px}
+.frow .fd2{font:400 13px/1.6 var(--fu);color:var(--dim)}
+.frow .fd2 b{color:var(--paper);font-weight:600}
+.frow .fd2 .who{color:var(--green)}
+@media(max-width:700px){.frow{grid-template-columns:1fr}}
+
+/* sequence diagram */
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+.actor{font:600 10.5px/1 var(--fm);letter-spacing:.12em;padding:7px 12px;border-radius:5px;border:1px solid}
+.a-you{color:var(--amber);border-color:var(--amber-dim);background:rgba(255,180,84,.08)}
+.a-srv{color:var(--cyan);border-color:var(--cyan-dim);background:rgba(105,210,255,.08)}
+.a-fs{color:var(--paper);border-color:var(--line2);background:rgba(29,44,79,.3)}
+.a-ses{color:var(--green);border-color:var(--green-dim);background:rgba(127,216,143,.08)}
+.seq{margin-top:24px;display:flex;flex-direction:column}
+.step{display:grid;grid-template-columns:44px 250px 1fr;gap:16px;padding:11px 0;border-bottom:1px solid rgba(29,44,79,.45);align-items:start;position:relative}
+.step .no{font:700 13px/1.6 var(--fm);color:var(--cyan-dim);text-align:right}
+.step .flow{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.step .flow .ar{color:var(--mute);font-size:13px}
+.step .what{font:400 13px/1.6 var(--fu);color:var(--dim)}
+.step .what b{color:var(--paper);font-weight:600}
+.step .what .form{display:inline-block;font:500 10.5px/1.5 var(--fm);color:var(--cyan);background:rgba(105,210,255,.07);border:1px solid rgba(58,124,166,.4);border-radius:4px;padding:2px 8px;margin-left:6px}
+.step.loop{background:linear-gradient(90deg,rgba(255,180,84,.05),transparent 60%)}
+.step.gatept{background:linear-gradient(90deg,rgba(127,216,143,.06),transparent 60%)}
+.phase-lbl{margin:24px 0 4px;font:700 11px/1 var(--fm);letter-spacing:.24em;text-transform:uppercase;color:var(--amber)}
+@media(max-width:760px){.step{grid-template-columns:32px 1fr}.step .what{grid-column:2}}
+
+/* state machine */
+.states{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:30px}
+.stt{padding:13px 20px;border:1.5px solid var(--line2);border-radius:8px;background:var(--ink2);font:600 12px/1.4 var(--fm);color:var(--paper)}
+.stt small{display:block;font-weight:400;color:var(--mute);margin-top:4px;font-size:10px}
+.stt.g{border-color:var(--green-dim);color:var(--green)}
+.stt.a{border-color:var(--amber-dim);color:var(--amber)}
+.sar{color:var(--mute);font-size:16px}
+
+/* tables */
+table{width:100%;border-collapse:collapse;margin-top:28px}
+th{text-align:left;padding:10px 14px;font:600 10px/1 var(--fm);letter-spacing:.2em;text-transform:uppercase;color:var(--cyan);border-bottom:1px solid var(--line2)}
+td{padding:12px 14px;font:400 13px/1.6 var(--fu);color:var(--dim);border-bottom:1px solid rgba(29,44,79,.4);vertical-align:top}
+td b{color:var(--paper);font-weight:600}
+td .ok{color:var(--green);font-family:var(--fm);font-weight:600}
+td .fail{color:var(--red);font-family:var(--fm);font-weight:600}
+td .ne{color:var(--amber);font-family:var(--fm);font-weight:600}
+
+/* mech cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:12px;margin-top:30px}
+.card{border:1px solid var(--line);border-radius:8px;background:rgba(15,24,48,.6);padding:16px 18px}
+.card .k{font:700 10px/1 var(--fm);letter-spacing:.2em;text-transform:uppercase;color:var(--cyan)}
+.card h3{margin:8px 0 0;font:600 14.5px/1.35 var(--fu);color:#fff}
+.card p{margin:7px 0 0;font:400 12.5px/1.6 var(--fu);color:var(--dim)}
+.card p b{color:var(--paper)}
+
+footer{margin-top:110px;padding-top:26px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font:400 11.5px/1.8 var(--fm);color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="hero fade">
+  <div class="stamp">Анатомія репозиторію · станом на v0.2.0-m1a · 2026-07-10</div>
+  <h1>AZOV<span class="a">SOFT</span> — що тут лежить і як воно живе</h1>
+  <p class="sub">Це <b>харнес фабрики</b> — Claude Code плагін, який встановлюється в репо продукту і веде його через пайплайн
+  «спека → план → код → верифікація → уроки». Зараз збудовано два шари: <b>механізми чесності</b> (M0 — фабрика, що не вміє собі брехати)
+  і <b>Decision Deck</b> (M1a — веб-пульт для всіх твоїх рішень). Кожен файл нижче пояснений: що робить, хто його викликає, в якій формі говорить.</p>
+  <div class="stats">
+    <div class="st"><div class="n">2</div><div class="l">теги · m0, m1a</div></div>
+    <div class="st"><div class="n">23</div><div class="l">коміти</div></div>
+    <div class="st"><div class="n">6</div><div class="l">схем артефактів</div></div>
+    <div class="st"><div class="n">2+5</div><div class="l">чеки + фікстури</div></div>
+    <div class="st"><div class="n">21</div><div class="l">node-тестів</div></div>
+    <div class="st"><div class="n">3</div><div class="l">твої рішення через Deck</div></div>
+  </div>
+  <div class="warn"><b>Важливо для орієнтації:</b> самого пайплайна (фазові скіли P0–P4, які прийматимуть спеку і видаватимуть код) тут ЩЕ НЕМАЄ — це M1b.
+  Зараз у репо лежить «операційна система» фабрики: контракти, гейти-перевірки, шаблони артефактів і пульт для людини. M1b будуватиметься ПОВЕРХ цього.</div>
+</header>
+
+<!-- ═══ I · КАРТА ═══ -->
+<section class="fade" style="animation-delay:.08s">
+  <div class="shead"><span class="snum">§I</span><h2>Карта репозиторію — файл за файлом</h2></div>
+  <div class="rule"></div>
+  <div class="fmap">
+
+    <div class="fgroup">
+      <div class="gh">КОРІНЬ <small>ідентичність і закони</small></div>
+      <div class="frow"><div class="fp">.claude-plugin/plugin.json<br>.claude-plugin/marketplace.json<small>читає: Claude Code при /plugin install</small></div>
+        <div class="fd2">Паспорт плагіна: ім'я <b>azovsoft</b>, версія. Через них репо встановлюється в будь-який продукт командами <code>/plugin marketplace add &lt;шлях&gt;</code> → <code>/plugin install azovsoft@azovsoft-marketplace</code>. Скілів поки не постачає (M1b).</div></div>
+      <div class="frow"><div class="fp">CLAUDE.md<small>читає: кожен агент у цьому репо</small></div>
+        <div class="fd2"><b>Конституція харнесу.</b> Непорушні правила для будь-кого, хто міняє фабрику: exit-контракт 0/2/3, «жоден чек без red/green фікстур», «lock регенерується в тому ж коміті», maker≠checker, драбина промоушена нових правил.</div></div>
+      <div class="frow"><div class="fp">package.json<small>викликає: ти або сесія через npm</small></div>
+        <div class="fd2">Дві команди: <code>npm test</code> (повна самоперевірка фабрики, §III) і <code>npm run lock</code> (перегенерувати замок). Залежності тільки dev: <b>ajv</b> (валідація схем) і <b>@fission-ai/openspec@1.6.0</b> (CLI для M1b). Сам файл — під замком (§IV).</div></div>
+      <div class="frow"><div class="fp">azovsoft.lock.json<small>пише: lock.mjs · читає: check-lock.mjs</small></div>
+        <div class="fd2">SHA-256 усіх gate-скриптів + package.json. <b>Захист від самосаботажу:</b> агент не може тихо ослабити перевірку — зміна файлу без оновлення замка = червоний на всіх гейтах.</div></div>
+      <div class="frow"><div class="fp">RULES-CHANGELOG.md<small>пише: людина при затвердженні</small></div>
+        <div class="fd2">Журнал промоушена правил (M-10): кожен чек входить як experimental → soft → hard тільки після чесних прогонів, кожен рядок підписаний. Зараз 3 записи.</div></div>
+      <div class="frow"><div class="fp">lessons/index.json<small>пише: P4 Learn · читає: init нових продуктів</small></div>
+        <div class="fd2">База уроків фабрики. Вже містить <b>L-0001</b> (маніфест плагіна без метаданих → prevention: валідація при створенні). У M1b+ доведені уроки автоматично вливаються в конституції нових продуктів.</div></div>
+    </div>
+
+    <div class="fgroup">
+      <div class="gh">core/scripts/ <small>двигуни самоперевірки</small></div>
+      <div class="frow"><div class="fp">run-fixtures.mjs<small>викликає: npm test · викликає: кожен check-*.mjs</small></div>
+        <div class="fd2"><b>Ранер фікстур — серце чесності.</b> Знаходить усі чеки; чек без фікстур = FAIL (сироти не проходять). Для кожного чека ганяє його проти <code>green*</code>-тек (мусить пройти, exit 0) і <code>red*</code>-тек (мусить впасти, exit 2). Тобто фабрика доводить, що її перевірки справді вміють фейлитись.</div></div>
+      <div class="frow"><div class="fp">validate-schemas.mjs<small>викликає: npm test</small></div>
+        <div class="fd2">Компілює кожну схему через ajv і перевіряє парами прикладів: <code>*.valid.json</code> мусить пройти, <code>*.invalid.json</code> мусить впасти. Схема і приклади охороняють одне одного — послаблення схеми валить сьют.</div></div>
+      <div class="frow"><div class="fp">lock.mjs + hashset.mjs<small>викликає: npm run lock</small></div>
+        <div class="fd2">Генератор замка і спільний хешер (одна логіка обходу для lock і check-lock — без дрейфу). Викликається людиною/сесією в тому ж коміті, що й зміна gate-скриптів.</div></div>
+    </div>
+
+    <div class="fgroup">
+      <div class="gh">core/checks/ <small>самі перевірки + їх докази</small></div>
+      <div class="frow"><div class="fp">check-json-valid.mjs<small>викликає: run-fixtures (і будь-хто з --dir)</small></div>
+        <div class="fd2">Перший чек: усі .json у цілі парсяться. Демонструє контракт: exit <b>0</b>=PASS, <b>2</b>=FAIL, <b>3</b>=NOT-EARNED (жодного json не знайдено — «нема доказів» ≠ «успіх»).</div></div>
+      <div class="frow"><div class="fp">check-lock.mjs<small>викликає: npm test</small></div>
+        <div class="fd2">Верифікатор замка: перераховує хеші, порівнює. Ловить: modified / removed / unlocked-new-file → 2; замок відсутній → 3; замок битий → 2 (не краш!).</div></div>
+      <div class="frow"><div class="fp">fixtures/&lt;чек&gt;/{green,red,red-*}/<small>читає: run-fixtures</small></div>
+        <div class="fd2">Виконувані докази кожного чека: green — приклад, де чек мусить пройти; red — де мусить впасти (напр. <code>red-malformed</code> — битий замок). Нова перевірка без такої пари не мержиться (правило конституції).</div></div>
+    </div>
+
+    <div class="fgroup">
+      <div class="gh">core/schemas/ <small>форми всіх артефактів фабрики</small></div>
+      <div class="frow"><div class="fp">question · deck<small>використовує: Deck (зараз), скіли intake/ask (M1b)</small></div>
+        <div class="fd2"><b>question</b> — одне питання людині: id, blocking?, default, impact, опції, тред уточнень. <b>deck</b> — колода питань для одного гейта: режим (questions/approval/review/diff), items[].</div></div>
+      <div class="frow"><div class="fp">decision<small>пише: Deck при сабміті · читає: сесія</small></div>
+        <div class="fd2">Твої відповіді структурним JSON: deck_id, mode, answers[{question_id, choice, custom_text?, note?}]. Це той файл, який «летить у чат».</div></div>
+      <div class="frow"><div class="fp">run · check · lesson<small>використовують: P2-P4 (M1b)</small></div>
+        <div class="fd2"><b>run</b> — журнал прогону: гейти G0–G3 з тризначним результатом і scope_n (на скількох об'єктах зароблено PASS). <b>check</b> — метадані перевірки з tier (драбина M-10). <b>lesson</b> — урок: symptom/root_cause/class/fix/prevention; статус proven вимагає фікстур (схема це ФОРСИТЬ через if/then).</div></div>
+      <div class="frow"><div class="fp">examples/*.{valid,invalid}.json<small>читає: validate-schemas</small></div>
+        <div class="fd2">12 файлів-пар — «фікстури для схем». Кожна схема має доказ, що вона щось справді забороняє.</div></div>
+    </div>
+
+    <div class="fgroup">
+      <div class="gh">core/templates/ <small>заготовки, які пайплайн копіюватиме в продукти</small></div>
+      <div class="frow"><div class="fp">constitution-product.md<small>використає: /azovsoft:init (M1b)</small></div>
+        <div class="fd2">Шаблон CLAUDE.md продукту з 2 плейсхолдерами. Твоя власність після інсталяції — фабрика його без рев'ю не редагує (пріоритет: продукт &gt; стек &gt; core).</div></div>
+      <div class="frow"><div class="fp">questions.md · eval-spec.md · lesson.md<small>використають: P0/P1/P4 (M1b)</small></div>
+        <div class="fd2">Заготовки трьох ключових документів. Найважливіший — <b>eval-spec</b> з таблицею acceptance escrow: кожна вимога декларує метод перевірки із закритого словника, і фантомний метод блокує білд.</div></div>
+    </div>
+
+    <div class="fgroup">
+      <div class="gh">core/deck/ <small>Decision Deck — пульт людини (M1a)</small></div>
+      <div class="frow"><div class="fp">deck.mjs<small>викликає: сесія Claude (spawn у фоні)</small></div>
+        <div class="fd2"><b>Вхідна точка.</b> CLI: <code>--deck &lt;тека&gt;</code>. Валідує deck.json структурно → створює store і сервер → друкує ОДИН рядок JSON <code>{url, deck_dir, pid}</code> → відкриває браузер → чекає. Виходи: <b>0</b> засабмічено, <b>3</b> таймаут без рішення, <b>2</b> битий вхід.</div></div>
+      <div class="frow"><div class="fp">store.mjs<small>викликає: server.mjs (в процесі deck.mjs)</small></div>
+        <div class="fd2"><b>Логіка без HTTP.</b> Тримає стан deck.json, треди уточнень, файловий міст: пише inbox.jsonl (твої уточнення), читає outbox.jsonl (відповіді сесії — byte-точно по UTF-8, биті рядки скіпає з логом, недописані чекають), пише decisions/&lt;ts&gt;.json при сабміті (з валідацією answers).</div></div>
+      <div class="frow"><div class="fp">server.mjs<small>викликає: deck.mjs</small></div>
+        <div class="fd2"><b>HTTP + SSE.</b> Маршрути: GET / (сторінка), GET /api/state, POST /api/clarify, POST /api/submit (після сабміту — 409), GET /api/events (SSE-стрім). Кожні 300 мс полить outbox і пушить нові відповіді в браузер подією <code>clarification</code>.</div></div>
+      <div class="frow"><div class="fp">template.html<small>віддає: server.mjs на GET /</small></div>
+        <div class="fd2">Самодостатній UI (нуль CDN, працює офлайн): картки питань, опції з recommended, свій варіант, нотатки, тред уточнень з живим append через EventSource, сабміт-оверлей.</div></div>
+      <div class="frow"><div class="fp">test/ (6 файлів, 21 тест)<small>викликає: npm test</small></div>
+        <div class="fd2">Юніти store, інтеграційні сервера, маркери шаблону, контракт launcher-а, foreign-CWD і <b>e2e повного циклу</b> «уточнення → фейкова сесія → SSE → сабміт» з кирилицею наскрізь.</div></div>
+    </div>
+
+    <div class="fgroup">
+      <div class="gh">runs/decks/ <small>бойова історія (не в git-і поки)</small></div>
+      <div class="frow"><div class="fp">demo-001 · demo-002<small>створювала: сесія · сабмітив: ти</small></div>
+        <div class="fd2">Два реальні прогони Deck: рішення по пілоту M1b (міні-проєкт + garmin) і валідація живого циклу уточнень («Працює, беремо в M1b»). Кожна тека — повний аудит: deck.json з тредами, inbox/outbox, decision.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ II · ЛАЙФСАЙКЛ DECK ═══ -->
+<section class="fade" style="animation-delay:.14s">
+  <div class="shead"><span class="snum">§II</span><h2>Лайфсайкл Decision Deck — хто кого викликає</h2></div>
+  <div class="rule"></div>
+  <p class="ssub">Чотири актори. Все спілкування — через <b>файли на диску</b> (джерело правди) і HTTP на localhost. Саме цей цикл ти сьогодні прогнав двічі наживо.</p>
+  <div class="legend">
+    <span class="actor a-ses">СЕСІЯ CLAUDE</span>
+    <span class="actor a-srv">DECK-ПРОЦЕС (deck.mjs: store+server)</span>
+    <span class="actor a-you">ТИ (браузер)</span>
+    <span class="actor a-fs">ДИСК (тека deck-а)</span>
+  </div>
+
+  <div class="phase-lbl">Фаза A · Відкриття гейта</div>
+  <div class="seq">
+    <div class="step"><div class="no">1</div><div class="flow"><span class="actor a-ses">СЕСІЯ</span><span class="ar">→</span><span class="actor a-fs">ДИСК</span></div>
+      <div class="what">Гейт потребує твого рішення → сесія генерує колоду питань <span class="form">deck.json · схема azovsoft/deck</span> у теку прогону.</div></div>
+    <div class="step"><div class="no">2</div><div class="flow"><span class="actor a-ses">СЕСІЯ</span><span class="ar">→ spawn →</span><span class="actor a-srv">DECK</span></div>
+      <div class="what">Сесія стартує процес у фоні <span class="form">node core/deck/deck.mjs --deck &lt;тека&gt;</span>. Deck валідує вхід (битий → exit 2) і підіймає HTTP-сервер на випадковому порту 127.0.0.1.</div></div>
+    <div class="step"><div class="no">3</div><div class="flow"><span class="actor a-srv">DECK</span><span class="ar">→</span><span class="actor a-ses">СЕСІЯ</span><span class="ar">·</span><span class="actor a-srv">DECK</span><span class="ar">→</span><span class="actor a-you">ТИ</span></div>
+      <div class="what">Deck друкує один рядок <span class="form">stdout · {"url","deck_dir","pid"}</span> (сесія знає адресу і pid) і командою <code>open</code> відкриває твій браузер.</div></div>
+    <div class="step"><div class="no">4</div><div class="flow"><span class="actor a-ses">СЕСІЯ</span><span class="ar">→ spawn →</span><span class="actor a-fs">WATCHER</span></div>
+      <div class="what">Сесія вішає фоновий <b>watcher</b> — крихітний цикл, що стежить за розміром inbox.jsonl і живістю pid. Його завершення — це «дзвінок», який будить сесію.</div></div>
+    <div class="step"><div class="no">5</div><div class="flow"><span class="actor a-you">ТИ</span><span class="ar">←</span><span class="actor a-srv">DECK</span></div>
+      <div class="what">Браузер тягне <span class="form">GET /api/state</span>, рендерить картки питань і підписується на живі події <span class="form">GET /api/events · SSE</span>.</div></div>
+  </div>
+
+  <div class="phase-lbl">Фаза B · Живий цикл уточнень (повторюється 0..n разів)</div>
+  <div class="seq">
+    <div class="step loop"><div class="no">6</div><div class="flow"><span class="actor a-you">ТИ</span><span class="ar">→</span><span class="actor a-srv">DECK</span><span class="ar">→</span><span class="actor a-fs">ДИСК</span></div>
+      <div class="what">Пишеш уточнення в тред → <span class="form">POST /api/clarify · {item_id, text}</span> → store додає в тред deck.json і дописує рядок в <span class="form">inbox.jsonl · JSONL</span>.</div></div>
+    <div class="step loop"><div class="no">7</div><div class="flow"><span class="actor a-fs">WATCHER</span><span class="ar">→ прокидає →</span><span class="actor a-ses">СЕСІЯ</span></div>
+      <div class="what">inbox виріс → watcher завершується з exit 0 → <b>сесія отримує нотифікацію і прокидається</b>. Читає нові рядки inbox.</div></div>
+    <div class="step loop"><div class="no">8</div><div class="flow"><span class="actor a-ses">СЕСІЯ</span><span class="ar">→</span><span class="actor a-fs">ДИСК</span></div>
+      <div class="what">Сесія генерує відповідь і дописує рядок <span class="form">outbox.jsonl · {item_id, text}</span>. Потім переозброює watcher (крок 4) на наступне уточнення.</div></div>
+    <div class="step loop"><div class="no">9</div><div class="flow"><span class="actor a-srv">DECK</span><span class="ar">→ пуш →</span><span class="actor a-you">ТИ</span></div>
+      <div class="what">Поллер сервера (кожні 300 мс) бачить новий рядок outbox → застосовує в тред → пушить у браузер <span class="form">SSE · event: clarification</span> → відповідь з'являється в тій самій секції <b>без перезавантаження</b>.</div></div>
+  </div>
+
+  <div class="phase-lbl">Фаза C · Сабміт і смерть сервера</div>
+  <div class="seq">
+    <div class="step gatept"><div class="no">10</div><div class="flow"><span class="actor a-you">ТИ</span><span class="ar">→</span><span class="actor a-srv">DECK</span></div>
+      <div class="what">Обираєш опції (+ свої варіанти, нотатки) і тиснеш SUBMIT → <span class="form">POST /api/submit · {answers[]}</span>. Store валідує форму відповідей (биті → 400, deck лишається відкритим).</div></div>
+    <div class="step gatept"><div class="no">11</div><div class="flow"><span class="actor a-srv">DECK</span><span class="ar">→</span><span class="actor a-fs">ДИСК</span><span class="ar">·</span><span class="actor a-srv">DECK</span><span class="ar">→</span><span class="actor a-you">ТИ</span></div>
+      <div class="what">Пише <span class="form">decisions/&lt;ts&gt;.json · схема azovsoft/decision</span>, ставить submitted:true, пушить <span class="form">SSE · event: submitted</span> → браузер показує оверлей «можна закривати».</div></div>
+    <div class="step gatept"><div class="no">12</div><div class="flow"><span class="actor a-srv">DECK</span><span class="ar">→ гасне →</span><span class="actor a-ses">СЕСІЯ</span></div>
+      <div class="what">Через ~0.7с сервер закривається сам, <b>процес завершується exit 0</b> — нічого не висить. Завершення фонового процесу будить сесію → вона читає decision-файл і продовжує пайплайн з твоїми рішеннями.</div></div>
+  </div>
+
+  <p class="ssub" style="margin-top:26px"><b>Стани і виходи deck-процесу:</b></p>
+  <div class="states">
+    <div class="stt">open<small>сервер піднято, браузер відкрито</small></div><span class="sar">→</span>
+    <div class="stt a">clarifying ↻<small>цикли кроків 6–9</small></div><span class="sar">→</span>
+    <div class="stt g">submitted<small>decision записано · exit 0</small></div><span class="sar">→</span>
+    <div class="stt">closed<small>порт звільнено</small></div>
+  </div>
+  <div class="states" style="margin-top:10px">
+    <div class="stt a">timeout · exit 3<small>240 хв без рішення = NOT-EARNED, не «успіх»</small></div>
+    <div class="stt" style="border-color:rgba(224,122,122,.5);color:var(--red)">invalid · exit 2<small>битий/відсутній/вже засабмічений deck.json</small></div>
+  </div>
+</section>
+
+<!-- ═══ III · ЛАЙФСАЙКЛ NPM TEST ═══ -->
+<section class="fade" style="animation-delay:.2s">
+  <div class="shead"><span class="snum">§III</span><h2>Лайфсайкл <code>npm test</code> — машина самочесності</h2></div>
+  <div class="rule"></div>
+  <p class="ssub">Чотири ланки в ланцюгу через <code>&&</code> — впала будь-яка, впало все. Це те, що ганяється після кожної зміни фабрики (і що агент-порушник не може обійти непомітно).</p>
+  <div class="seq">
+    <div class="step"><div class="no">1</div><div class="flow"><span class="actor a-fs">validate-schemas.mjs</span></div>
+      <div class="what"><b>Схеми проти власних прикладів:</b> 6 схем × (valid мусить пройти + invalid мусить впасти) = 12 перевірок. Ослабив схему — її invalid-приклад раптом «пройде» і завалить сьют. <span class="form">exit 0/2/3</span></div></div>
+    <div class="step"><div class="no">2</div><div class="flow"><span class="actor a-fs">run-fixtures.mjs</span><span class="ar">→ spawn →</span><span class="actor a-fs">кожен check-*.mjs</span></div>
+      <div class="what"><b>Чеки проти власних фікстур:</b> спершу перепис усіх чеків — чек без фікстур = FAIL (M-3); далі кожен чек ганяється на green* (чекаємо 0) і red* (чекаємо 2). 5 фікстурних прогонів зараз. <span class="form">exit 0/2/3</span></div></div>
+    <div class="step"><div class="no">3</div><div class="flow"><span class="actor a-fs">check-lock.mjs</span></div>
+      <div class="what"><b>Замок:</b> перерахунок SHA-256 gate-скриптів + package.json проти azovsoft.lock.json. Будь-який дрейф — modified/removed/новий незамкнений файл — червоний. <span class="form">exit 0/2/3</span></div></div>
+    <div class="step"><div class="no">4</div><div class="flow"><span class="actor a-fs">node --test (6 файлів)</span></div>
+      <div class="what"><b>21 поведінковий тест Deck-а:</b> store (вкл. UTF-8 офсети і биті outbox-рядки), сервер (вкл. гонку сабмітів), шаблон, launcher (всі exit-коди), foreign-CWD, e2e повного циклу з кирилицею.</div></div>
+  </div>
+</section>
+
+<!-- ═══ IV · ЗАМОК ═══ -->
+<section class="fade" style="animation-delay:.26s">
+  <div class="shead"><span class="snum">§IV</span><h2>Воркфлоу integrity lock — навіщо цей замок</h2></div>
+  <div class="rule"></div>
+  <p class="ssub">Найімовірніший фейл-мод агента під тиском мети: <b>тихо ослабити власний гейт</b> (закоментувати перевірку, зм'якшити поріг), щоб «пройти». Замок робить це неможливим непомітно.</p>
+  <div class="seq">
+    <div class="step"><div class="no">✎</div><div class="flow"><span class="actor a-ses">ХТОСЬ</span><span class="ar">міняє</span><span class="actor a-fs">core/scripts|checks/*.mjs або package.json</span></div>
+      <div class="what">Легальний шлях: у ТОМУ Ж коміті виконати <code>npm run lock</code> (перегенерувати хеші) і вказати причину в тілі коміта. Зміна проходить людське рев'ю (Q5).</div></div>
+    <div class="step"><div class="no">☠</div><div class="flow"><span class="actor a-ses">САБОТАЖ</span><span class="ar">міняє скрипт БЕЗ lock</span></div>
+      <div class="what">Наступний <code>npm test</code> → check-lock: <span class="form">FAIL modified: core/checks/…</span> → вся фабрика червона. «Чеки чесності не мають вимикача»: сам check-lock теж під замком, а npm test (вхідна точка) — у package.json, який теж хешується.</div></div>
+  </div>
+</section>
+
+<!-- ═══ V · КОНТРАКТИ ═══ -->
+<section class="fade" style="animation-delay:.3s">
+  <div class="shead"><span class="snum">§V</span><h2>Контракти — коротка довідка</h2></div>
+  <div class="rule"></div>
+
+  <table>
+    <thead><tr><th>Exit-код</th><th>Значення (тризначна логіка M-1)</th><th>Приклади</th></tr></thead>
+    <tbody>
+      <tr><td><span class="ok">0</span></td><td><b>PASS / успіх</b> — перевірка виконалась і пройшла; deck засабмічено</td><td>check зелений · deck.mjs після SUBMIT</td></tr>
+      <tr><td><span class="fail">2</span></td><td><b>FAIL</b> — перевірка виконалась і впала; або битий вхід</td><td>json не парситься · замок не збігається · deck.json без items</td></tr>
+      <tr><td><span class="ne">3</span></td><td><b>NOT-EARNED</b> — перевірка НЕ відбулась; відсутність доказів ніколи не рендериться як успіх</td><td>нема жодного .json для перевірки · замок відсутній · deck-таймаут без рішення</td></tr>
+      <tr><td>1</td><td><b>заборонений за дизайном</b> — тільки неочікуваний краш; кожен знайдений шлях до exit 1 фіксився як багофікс</td><td>—</td></tr>
+    </tbody>
+  </table>
+
+  <table>
+    <thead><tr><th>Канал Deck</th><th>Форма</th><th>Хто пише → хто читає</th></tr></thead>
+    <tbody>
+      <tr><td><b>deck.json</b></td><td>JSON, схема azovsoft/deck</td><td>сесія → deck-процес (і назад: треди персистяться сюди)</td></tr>
+      <tr><td><b>inbox.jsonl</b></td><td>рядок JSONL {item_id, text, ts}</td><td>deck (твоє уточнення) → сесія (через watcher)</td></tr>
+      <tr><td><b>outbox.jsonl</b></td><td>рядок JSONL {item_id, text}</td><td>сесія (відповідь) → deck-поллер → SSE → браузер</td></tr>
+      <tr><td><b>decisions/&lt;ts&gt;.json</b></td><td>JSON, схема azovsoft/decision</td><td>deck (сабміт) → сесія (фінальні відповіді гейта)</td></tr>
+      <tr><td><b>stdout deck.mjs</b></td><td>один рядок {"url","deck_dir","pid"}</td><td>deck → сесія (адреса і pid для watcher-а)</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ═══ VI · МЕХАНІЗМИ ═══ -->
+<section class="fade" style="animation-delay:.34s">
+  <div class="shead"><span class="snum">§VI</span><h2>Механізми чесності → де саме в коді</h2></div>
+  <div class="rule"></div>
+  <div class="grid">
+    <div class="card"><div class="k">M-1 · three-valued</div><h3>PASS / FAIL / NOT-EARNED</h3><p>Exit-контракт 0/2/3 у кожному скрипті; схема run вимагає result+scope_n на кожен гейт. <b>Код:</b> всі core/checks/*, deck.mjs, схема run.</p></div>
+    <div class="card"><div class="k">M-3 · фікстури</div><h3>Чек доводить, що вміє фейлитись</h3><p>run-fixtures: сироти = FAIL; red мусить падати. <b>Код:</b> run-fixtures.mjs + core/checks/fixtures/*.</p></div>
+    <div class="card"><div class="k">M-4 · замок</div><h3>Гейти не ослабити тихо</h3><p>SHA-256 усіх gate-скриптів + package.json. <b>Код:</b> lock.mjs, check-lock.mjs, hashset.mjs, azovsoft.lock.json.</p></div>
+    <div class="card"><div class="k">M-7 · lessons</div><h3>Урок = зміна системи</h3><p>Схема lesson форсить: status proven ⇒ fixtures обов'язкові (if/then у схемі). <b>Код:</b> lesson.schema.json, lessons/index.json (L-0001), шаблон lesson.md.</p></div>
+    <div class="card"><div class="k">M-10 · драбина</div><h3>experimental → soft → hard</h3><p>Нове правило не блокує одразу. <b>Код:</b> поле tier у check.schema.json + RULES-CHANGELOG.md.</p></div>
+    <div class="card"><div class="k">Q5/A3 · Deck</div><h3>Людина — тільки через веб</h3><p>Жоден гейт не проходить через чат. <b>Код:</b> весь core/deck/ + схеми question/deck/decision. Валідовано тобою сьогодні.</p></div>
+  </div>
+</section>
+
+<!-- ═══ VII · ЩО ДАЛІ ═══ -->
+<section class="fade" style="animation-delay:.38s">
+  <div class="shead"><span class="snum">§VII</span><h2>Чого тут ще НЕМАЄ (M1b — наступний майлстоун)</h2></div>
+  <div class="rule"></div>
+  <div class="grid">
+    <div class="card"><div class="k">буде</div><h3>Фазові скіли P0–P3 + G0</h3><p>Скіли Claude Code (/azovsoft:intake, :plan, :implement, :verify), які власне ведуть продукт через пайплайн і викликають Deck на гейтах.</p></div>
+    <div class="card"><div class="k">буде</div><h3>Скіл azovsoft:ask</h3><p>Штатне загортання валідованого сьогодні циклу: deck → watcher → відповідь → decision. Те, що ми сьогодні робили руками.</p></div>
+    <div class="card"><div class="k">буде</div><h3>Garmin стек-пак</h3><p>STACK.md + verify.sh (monkeyc strict, Run No Evil, sim-screenshot) + словник acceptance-методів. Твоє рішення з deck-а: garmin перший.</p></div>
+    <div class="card"><div class="k">буде</div><h3>Пілот: міні-CIQ-застосунок</h3><p>Перший наскрізний прогін пайплайна на маленькому Garmin-проєкті (не Arcana — вона твоя). Твоє рішення з deck-а.</p></div>
+    <div class="card"><div class="k">борг з рев'ю</div><h3>Дрібниці M1a</h3><p>Замок на core/deck/**, шлях decision-файлу в stdout при виході, журналювання станів у runs/, glob-vs-list самоперевірка тестів.</p></div>
+    <div class="card"><div class="k">пізніше</div><h3>M2–M4 і беклог</h3><p>Eval-шар (judges, escrow-чек, trajectory на кожен таск) → flywheel → другий стек. Беклог: P5 UAT, brownfield onboard, CI.</p></div>
+  </div>
+</section>
+
+<footer>
+  <div>AZOVSOFT · docs/anatomy.html · станом на v0.2.0-m1a · 2026-07-10<br>дизайн-джерело: ../factory/docs/2026-07-10-harness-design-draft.md (v0.3)</div>
+  <div>прогони Deck: runs/decks/demo-001 (пілот M1b) · demo-002 (живі уточнення)<br>ledger виконання: .superpowers/sdd/progress.md</div>
+</footer>
+</div>
+</body>
+</html>
