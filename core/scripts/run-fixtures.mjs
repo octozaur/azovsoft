@@ -1,9 +1,11 @@
 import { readdirSync, existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const FIXROOT = "core/checks/fixtures";
-const CHECKSDIR = "core/checks";
+const AZOV_ROOT = fileURLToPath(new URL("../..", import.meta.url));
+const FIXROOT = `${AZOV_ROOT}/core/checks/fixtures`;
+const CHECKSDIR = `${AZOV_ROOT}/core/checks`;
 if (!existsSync(FIXROOT)) { console.error("NOT-EARNED: no fixtures dir"); process.exit(3); }
 
 // Enumerate all check-*.mjs scripts

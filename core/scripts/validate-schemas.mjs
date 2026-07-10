@@ -1,8 +1,10 @@
 import { readdirSync, readFileSync, existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import Ajv from "ajv";
 
 const ajv = new Ajv({ allErrors: true });
-const SDIR = "core/schemas", EDIR = "core/schemas/examples";
+const AZOV_ROOT = fileURLToPath(new URL("../..", import.meta.url));
+const SDIR = `${AZOV_ROOT}/core/schemas`, EDIR = `${AZOV_ROOT}/core/schemas/examples`;
 if (!existsSync(SDIR)) { console.error("NOT-EARNED: no schemas"); process.exit(3); }
 const schemas = readdirSync(SDIR).filter(f => f.endsWith(".schema.json"));
 if (schemas.length === 0) { console.error("NOT-EARNED: zero schemas"); process.exit(3); }

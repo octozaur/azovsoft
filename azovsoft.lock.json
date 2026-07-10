@@ -1,9 +1,11 @@
 {
   "files": {
     "core/checks/check-json-valid.mjs": "bd658ba300391092cceba9c54425d694c1d6bdafd41ab8c0ac3935f100247217",
-    "core/checks/check-lock.mjs": "9c2919977e371dfe96f8d3ec9ee1c5a321de979fb864393ff06b5d09858e466f",
-    "core/scripts/lock.mjs": "e533efb30655faca131d4594095a2c4617e901aac6f347605108da97a2a736e0",
-    "core/scripts/run-fixtures.mjs": "806a36242cf199ad5cbdb7098c023b6ef897ae19400eb455f15c833d1344cd5e",
-    "core/scripts/validate-schemas.mjs": "304126ae88a80a9ae90bc87ee99f3ab54f2e182fe23de3e339ffbf2c18c12b60"
+    "core/checks/check-lock.mjs": "c33d6af771b207ba828f7f8a80be8b5a3c113bd635841626566cf39aa11d7a18",
+    "core/scripts/hashset.mjs": "797f93b2578656eab09b08c261642391d3f390f90ccc3b038dc2e4295344ca51",
+    "core/scripts/lock.mjs": "266c4629e6f41f528e9a9bb5264c94211e867042649fc67e192ae76e64b8a584",
+    "core/scripts/run-fixtures.mjs": "c41d18ba3dc9ffdc1cbb840cdb95659d5e5c98a86b96ef68491aeeb3eb777715",
+    "core/scripts/validate-schemas.mjs": "57c1ce2c2d344abca279c7ce4265e728f9447c18135a3b046574e0e80d215b0a",
+    "package.json": "1fb8b460b2c7ecd31e6040971829a5684e29abe9b2199ae4c4e2179b44367f7a"
   }
 }

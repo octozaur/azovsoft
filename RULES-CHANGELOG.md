@@ -5,3 +5,4 @@
 | 2026-07-10 | check-json-valid | added | hard | vladf | M0 bootstrap — parse-validity is unambiguous |
 | 2026-07-10 | check-lock | added | hard | vladf | M-4 integrity lock — honesty checks have no off-switch |
 | 2026-07-10 | run-fixtures M-3 orphan-check enforcement | added | hard | vladf | whole-branch review C1: fixture-less checks passed silently |
+| 2026-07-10 | lock coverage: package.json | extended | hard | vladf | M0 review I3: npm test entry point was an unhashed off-switch |
