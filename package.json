@@ -6,5 +6,9 @@
   "scripts": {
     "test": "node core/scripts/validate-schemas.mjs && node core/scripts/run-fixtures.mjs && node core/checks/check-lock.mjs",
     "lock": "node core/scripts/lock.mjs"
+  },
+  "devDependencies": {
+    "@fission-ai/openspec": "^1.6.0",
+    "ajv": "^8.20.0"
   }
 }
