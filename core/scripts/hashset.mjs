@@ -6,15 +6,15 @@ const sha = (p) => createHash("sha256").update(readFileSync(p)).digest("hex");
 
 export function computeHashes(root) {
   const files = {};
-  for (const base of ["core/checks", "core/scripts"]) {
+  for (const base of ["core/checks", "core/scripts", "core/deck"]) {
     const abs = join(root, base);
     if (!existsSync(abs)) continue;
     (function walk(d, rel) {
       for (const e of readdirSync(d)) {
-        if (e === "fixtures") continue;
+        if (e === "fixtures" || e === "test") continue;
         const p = join(d, e), r = `${rel}/${e}`;
         if (statSync(p).isDirectory()) walk(p, r);
-        else if (e.endsWith(".mjs")) files[r] = sha(p);
+        else if (e.endsWith(".mjs") || e === "template.html") files[r] = sha(p);
       }
     })(abs, base);
   }

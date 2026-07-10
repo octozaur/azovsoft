@@ -23,3 +23,11 @@ test("lock covers package.json", async () => {
   const { computeHashes } = await import(`${ROOT}/core/scripts/hashset.mjs`);
   assert.ok(Object.keys(computeHashes(ROOT)).includes("package.json"));
 });
+
+test("lock covers deck runtime files", async () => {
+  const { computeHashes } = await import(`${ROOT}/core/scripts/hashset.mjs`);
+  const keys = Object.keys(computeHashes(ROOT));
+  for (const f of ["core/deck/deck.mjs", "core/deck/store.mjs", "core/deck/server.mjs", "core/deck/template.html"])
+    assert.ok(keys.includes(f), `missing ${f}`);
+  assert.ok(!keys.some((k) => k.includes("core/deck/test/")), "test files must not be locked");
+});

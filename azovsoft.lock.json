@@ -2,10 +2,14 @@
   "files": {
     "core/checks/check-json-valid.mjs": "bd658ba300391092cceba9c54425d694c1d6bdafd41ab8c0ac3935f100247217",
     "core/checks/check-lock.mjs": "c33d6af771b207ba828f7f8a80be8b5a3c113bd635841626566cf39aa11d7a18",
-    "core/scripts/hashset.mjs": "797f93b2578656eab09b08c261642391d3f390f90ccc3b038dc2e4295344ca51",
+    "core/scripts/hashset.mjs": "95f95b24989ff1d0f871515b2e8a906fa701e5a380da1efd136755fa16ffaa7d",
     "core/scripts/lock.mjs": "266c4629e6f41f528e9a9bb5264c94211e867042649fc67e192ae76e64b8a584",
     "core/scripts/run-fixtures.mjs": "c41d18ba3dc9ffdc1cbb840cdb95659d5e5c98a86b96ef68491aeeb3eb777715",
     "core/scripts/validate-schemas.mjs": "57c1ce2c2d344abca279c7ce4265e728f9447c18135a3b046574e0e80d215b0a",
+    "core/deck/deck.mjs": "33095e8b427c6809a84ea462e055d860b4e5131bf4de18c78a242a71f7362fce",
+    "core/deck/server.mjs": "17a592fdd355f484ee393979b9121e4bf8dfbb8f3306850140c3f6facfbd13fe",
+    "core/deck/store.mjs": "f279894b78ee2d6dce190489b3ab67c6f7837db7b17335ff56194d4b4a8ebfa5",
+    "core/deck/template.html": "e656991f7f79b82316eccf90071b913252886cd6ba685f7c2302c24aa59863d7",
     "package.json": "b0421775142b3ebf69cb2130ea3832174f6caeee02ed79a248fe46b77734e993"
   }
 }

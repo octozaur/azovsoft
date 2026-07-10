@@ -7,3 +7,4 @@
 | 2026-07-10 | run-fixtures M-3 orphan-check enforcement | added | hard | vladf | whole-branch review C1: fixture-less checks passed silently |
 | 2026-07-10 | lock coverage: package.json | extended | hard | vladf | M0 review I3: npm test entry point was an unhashed off-switch |
 | 2026-07-10 | deck e2e loop test | added | hard | vladf | M1a: clarification loop + submit + auto-close proven end-to-end |
+| 2026-07-10 | lock coverage: core/deck runtime | extended | hard | vladf | M1a review: the human gate is honesty-critical surface |

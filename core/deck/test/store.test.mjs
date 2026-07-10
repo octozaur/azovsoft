@@ -92,3 +92,14 @@ test("submit rejects invalid answers", () => {
   // deck must NOT be marked submitted after rejection
   assert.strictEqual(s.isSubmitted(), false);
 });
+
+test("journal records clarifying and submitted transitions", () => {
+  const s = new DeckStore(dir);
+  s.addClarification("Q-1", "?");
+  s.submit([{ question_id: "Q-1", choice: "A" }]);
+  const lines = readFileSync(join(dir, "journal.jsonl"), "utf8").trim().split("\n").map(JSON.parse);
+  const states = lines.map((l) => l.state);
+  assert.ok(states.includes("clarifying"));
+  assert.ok(states.includes("submitted"));
+  assert.strictEqual(states.filter((x) => x === "clarifying").length, 1); // once, not per message
+});

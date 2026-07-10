@@ -34,16 +34,26 @@ try { store = new DeckStore(deckDir); } catch (e) { console.error(`FAIL: ${e.mes
 }
 if (store.isSubmitted()) { console.error("FAIL: deck already submitted"); process.exit(2); }
 
+let close = () => {};
+let decisionPath = null;
+
 const timer = setTimeout(() => {
   console.error("NOT-EARNED: deck timed out with no decision");
-  close(); process.exit(3);
+  store.journal("closed"); close(); process.exit(3);
 }, timeoutMin * 60_000);
 
-const { server, close } = createDeckServer(store, {
-  onSubmitted: () => { clearTimeout(timer); setTimeout(() => { close(); process.exit(0); }, 700); }
+const created = createDeckServer(store, {
+  onSubmitted: (p) => {
+    decisionPath = p;
+    clearTimeout(timer);
+    setTimeout(() => { console.log(JSON.stringify({ decision: decisionPath })); store.journal("closed"); close(); process.exit(0); }, 700);
+  }
 });
+close = created.close;
+const server = created.server;
 server.listen(port, "127.0.0.1", () => {
   const url = `http://127.0.0.1:${server.address().port}`;
   console.log(JSON.stringify({ url, deck_dir: deckDir, pid: process.pid }));
+  store.journal("open");
   if (!noOpen && process.platform === "darwin") spawn("open", [url], { stdio: "ignore", detached: true });
 });

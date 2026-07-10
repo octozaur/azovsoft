@@ -2,15 +2,18 @@ import { readFileSync, writeFileSync, appendFileSync, existsSync, mkdirSync } fr
 import { join } from "node:path";
 
 export class DeckStore {
+  #clarifyJournaled = false;
   constructor(deckDir) {
     this.dir = deckDir;
     this.deckPath = join(deckDir, "deck.json");
     this.inboxPath = join(deckDir, "inbox.jsonl");
     this.outboxPath = join(deckDir, "outbox.jsonl");
     this.decisionsDir = join(deckDir, "decisions");
+    this.journalPath = join(deckDir, "journal.jsonl");
     this.outboxOffset = 0;
     this.deck = JSON.parse(readFileSync(this.deckPath, "utf8"));
   }
+  journal(state) { appendFileSync(this.journalPath, JSON.stringify({ state, ts: new Date().toISOString() }) + "\n"); }
   state() { return this.deck; }
   isSubmitted() { return this.deck.submitted === true; }
   #persist() { writeFileSync(this.deckPath, JSON.stringify(this.deck, null, 2) + "\n"); }
@@ -25,6 +28,7 @@ export class DeckStore {
     this.#item(itemId).clarification_thread.push(entry);
     this.#persist();
     appendFileSync(this.inboxPath, JSON.stringify({ item_id: itemId, text, ts: entry.ts }) + "\n");
+    if (!this.#clarifyJournaled) { this.journal("clarifying"); this.#clarifyJournaled = true; }
     return entry;
   }
   readNewOutbox() {
@@ -67,6 +71,7 @@ export class DeckStore {
     writeFileSync(p, JSON.stringify(decision, null, 2) + "\n");
     this.deck.submitted = true;
     this.#persist();
+    this.journal("submitted");
     return p;
   }
 }
