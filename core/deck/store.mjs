@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync, appendFileSync, existsSync, mkdirSync, statSync } from "node:fs";
+import { readFileSync, writeFileSync, appendFileSync, existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 
 export class DeckStore {
@@ -29,10 +29,10 @@ export class DeckStore {
   }
   readNewOutbox() {
     if (!existsSync(this.outboxPath)) return [];
-    const size = statSync(this.outboxPath).size;
-    if (size <= this.outboxOffset) return [];
-    const raw = readFileSync(this.outboxPath, "utf8").slice(this.outboxOffset);
-    this.outboxOffset = size;
+    const buf = readFileSync(this.outboxPath);          // Buffer, byte-accurate
+    if (buf.length <= this.outboxOffset) return [];
+    const raw = buf.subarray(this.outboxOffset).toString("utf8");
+    this.outboxOffset = buf.length;
     const applied = [];
     for (const line of raw.split("\n")) {
       if (!line.trim()) continue;

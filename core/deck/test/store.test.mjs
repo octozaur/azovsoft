@@ -1,6 +1,6 @@
 import { test, beforeEach } from "node:test";
 import assert from "node:assert";
-import { mkdtempSync, writeFileSync, readFileSync, existsSync, readdirSync } from "node:fs";
+import { mkdtempSync, writeFileSync, appendFileSync, readFileSync, existsSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DeckStore } from "../store.mjs";
@@ -43,4 +43,19 @@ test("submit writes decision file, marks submitted, rejects double submit", () =
   assert.ok(s.isSubmitted());
   assert.throws(() => s.submit([]), /already submitted/);
   assert.strictEqual(readdirSync(join(dir, "decisions")).length, 1);
+});
+
+test("readNewOutbox handles multi-byte UTF-8 appended after first read", () => {
+  const s = new DeckStore(dir);
+  writeFileSync(join(dir, "outbox.jsonl"), JSON.stringify({ item_id: "Q-1", text: "перша відповідь" }) + "\n");
+  assert.strictEqual(s.readNewOutbox().length, 1);
+  appendFileSync(join(dir, "outbox.jsonl"), JSON.stringify({ item_id: "Q-1", text: "друга — після зсуву байтів їжак ґанок" }) + "\n");
+  const second = s.readNewOutbox();
+  assert.strictEqual(second.length, 1);
+  assert.strictEqual(second[0].entry.text, "друга — після зсуву байтів їжак ґанок");
+});
+
+test("addClarification with unknown item id throws", () => {
+  const s = new DeckStore(dir);
+  assert.throws(() => s.addClarification("NOPE", "x"), /unknown item/);
 });
