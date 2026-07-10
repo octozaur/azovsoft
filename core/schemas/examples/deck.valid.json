@@ -1,0 +1,20 @@
+{
+  "deck_id": "deck-g1-add-daily-draw",
+  "mode": "questions",
+  "title": "G1 · add-daily-draw · питання",
+  "context_md": "Intake знайшов 2 прогалини у спеці.",
+  "items": [
+    {
+      "id": "Q-DRAW-001",
+      "title": "Reversed cards у MVP?",
+      "blocking": true,
+      "impact": "подвоює контент рідінгів",
+      "options": [
+        { "label": "Ні, після MVP", "recommended": true },
+        { "label": "Так, одразу" }
+      ],
+      "clarification_thread": []
+    }
+  ]
+
+}
