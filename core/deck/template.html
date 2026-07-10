@@ -58,8 +58,10 @@ const chosen = {}, notes = {}, customs = {};
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 function threadHtml(it) {
-  return (it.clarification_thread || []).map((m) =>
-    `<div class="msg ${m.author}"><b>${m.author === "human" ? "ти" : "сесія"}</b>${esc(m.text)}</div>`).join("");
+  return (it.clarification_thread || []).map((m) => {
+    const cls = m.author === "human" ? "human" : "session";
+    return `<div class="msg ${cls}"><b>${cls === "human" ? "ти" : "сесія"}</b>${esc(m.text)}</div>`;
+  }).join("");
 }
 function render(deck) {
   document.getElementById("title").textContent = deck.title;
