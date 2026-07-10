@@ -16,8 +16,17 @@ echo "== monkeyc-build ($DEVICE, strict) =="
 monkeyc -d "$DEVICE" -f monkey.jungle -o "bin/$APP.prg" -y "$KEY" -w -l 3 || { echo "FAIL: build" >&2; exit 2; }
 echo "== run-no-evil =="
 monkeyc -d "$DEVICE" -f monkey.jungle -o "bin/$APP-test.prg" -y "$KEY" --unit-test || { echo "FAIL: test build" >&2; exit 2; }
-pgrep -f "ConnectIQ.app.*simulator" >/dev/null || { connectiq & sleep 8; }
-monkeydo "bin/$APP-test.prg" "$DEVICE" -t | tee /tmp/azov-verify-$$.log
-grep -q "PASSED" /tmp/azov-verify-$$.log || { echo "FAIL: unit tests" >&2; exit 2; }
+if ! pgrep -f "ConnectIQ" >/dev/null; then
+  command -v connectiq >/dev/null || { echo "NOT-EARNED: connectiq launcher not found" >&2; exit 3; }
+  connectiq & sleep 8
+fi
+LOG="/tmp/azov-verify-$$.log"
+set +o pipefail
+monkeydo "bin/$APP-test.prg" "$DEVICE" -t | tee "$LOG"
+MD_EXIT=${PIPESTATUS[0]}
+set -o pipefail
+[ "$MD_EXIT" -eq 0 ] || { echo "FAIL: monkeydo exited $MD_EXIT" >&2; rm -f "$LOG"; exit 2; }
+grep -q "PASSED" "$LOG" || { echo "FAIL: unit tests" >&2; rm -f "$LOG"; exit 2; }
+rm -f "$LOG"
 echo "== verify green =="
 exit 0
