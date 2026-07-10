@@ -1,0 +1,1 @@
+{ "scripts": { "test": "node --test core/deck/test/a.test.mjs" } }

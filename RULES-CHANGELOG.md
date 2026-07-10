@@ -8,3 +8,5 @@
 | 2026-07-10 | lock coverage: package.json | extended | hard | vladf | M0 review I3: npm test entry point was an unhashed off-switch |
 | 2026-07-10 | deck e2e loop test | added | hard | vladf | M1a: clarification loop + submit + auto-close proven end-to-end |
 | 2026-07-10 | lock coverage: core/deck runtime | extended | hard | vladf | M1a review: the human gate is honesty-critical surface |
+| 2026-07-10 | check-loop-installed (G0) | added | hard | vladf | M1b: deterministic core of gate G0 |
+| 2026-07-10 | check-tests-wired | added | hard | vladf | M1a review rec 6: silent-untested-file vector |
