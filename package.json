@@ -8,7 +8,7 @@
     "lock": "node core/scripts/lock.mjs"
   },
   "devDependencies": {
-    "@fission-ai/openspec": "^1.6.0",
-    "ajv": "^8.20.0"
+    "@fission-ai/openspec": "1.6.0",
+    "ajv": "8.20.0"
   }
 }
