@@ -1,0 +1,7 @@
+{
+  "name": "azovsoft-marketplace",
+  "owner": { "name": "vladf" },
+  "plugins": [
+    { "name": "azovsoft", "source": "./", "description": "AzovSoft app-factory harness (core loop)" }
+  ]
+}

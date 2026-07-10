@@ -1,0 +1,10 @@
+{
+  "name": "azovsoft",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node core/scripts/validate-schemas.mjs && node core/scripts/run-fixtures.mjs && node core/checks/check-lock.mjs",
+    "lock": "node core/scripts/lock.mjs"
+  }
+}
