@@ -18,7 +18,7 @@ AZOV="${CLAUDE_PLUGIN_ROOT:-/Users/vladf/effortless_studio/azovsoft}"
 2. Прогін чека ще раз → мусить бути 0. Прожени також цілісність самого харнесу: `node "$AZOV/core/checks/check-lock.mjs"` — exit 0 обов'язковий; додай "check-lock:0" в evidence запису G0. Запиши **G0** у `runs/<change>/run.json`: {gate:"G0", run_id: <ідентифікатор прогону>, change_id: <change>, result:"PASS", scope_n: <фактична кількість перевірених фактів>, evidence:"check-loop-installed + check-lock:0"} (result = FAIL або NOT_EARNED — якщо не зміг; run_id та change_id обов'язкові за run.schema).
 
 ### Normalize + gap
-3. Прочитай ВСІ вхідні матеріали. Створи `openspec/changes/<change>/proposal.md` (чернетка: чому, що міняється, скоуп) — за конвенціями openspec (звірся з `npx openspec --help` при потребі).
+3. Прочитай ВСІ вхідні матеріали. Створи `openspec/changes/<change>/proposal.md` (чернетка: чому, що міняється, скоуп) — за конвенціями openspec (звірся з `npx --prefix "$AZOV" openspec --help` при потребі).
 4. Ган-аналіз проти чеклиста (він росте з lessons — читай `$AZOV/lessons/index.json` і `memory/lessons/` продукту): цільові пристрої/платформи? обмеження пам'яті? офлайн/мережа? локалізація? edge-стани даних? що НЕ входить у скоуп? критерії "готово"?
 5. Кожну прогалину оформи питанням за шаблоном `$AZOV/core/templates/questions.md` (id Q-<CHANGE>-NNN, blocking чесно: блокує лише те, без чого план буде вгадуванням; решта — з default). change-слаг у id — ВЕЛИКИМИ літерами, бо схема вимагає ^Q-[A-Z0-9-]+$: change add-daily-draw → Q-ADD-DAILY-DRAW-001 або скорочено Q-DRAW-001.
 
