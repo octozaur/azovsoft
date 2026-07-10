@@ -1,0 +1,9 @@
+{
+  "files": {
+    "core/checks/check-json-valid.mjs": "c0cf6a6f829824220c8522d36d6d6eb3188a96efef8f24220c6681d89578a283",
+    "core/checks/check-lock.mjs": "08dce07d3c429353915211cc74a89c0147367377879183ff8f82736e5f5c5d8a",
+    "core/scripts/lock.mjs": "e533efb30655faca131d4594095a2c4617e901aac6f347605108da97a2a736e0",
+    "core/scripts/run-fixtures.mjs": "198914f68e405da82c3fcd30b6e8bd18ca6079a7a82620fb1f8e83667feda259",
+    "core/scripts/validate-schemas.mjs": "713e5e856ee48b5143a5238b0683c95d9a96c20f237e6b4432e722846bb662b1"
+  }
+}
