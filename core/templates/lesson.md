@@ -1,0 +1,11 @@
+# L-0000 · <symptom, one line>
+- date: YYYY-MM-DD
+- change_id: <change>
+- phase: P0|P1|P2|P3|P4|P5
+- class: code | harness | process
+- symptom: <what was observed>
+- root_cause: <the CLASS of the problem, not the instance>
+- fix: <what was changed>
+- prevention: rule|hook|eval|checklist → <exact ref>
+- fixtures: red=<path> green=<path>  (required to reach status: proven, M-7)
+- status: draft → proven → upstreamed
