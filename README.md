@@ -18,6 +18,15 @@ Every human interaction in the pipeline goes through a deck — never chat.
   Submit writes `decisions/<ts>.json` (azovsoft/decision schema) and the server self-terminates.
 - Lifecycle: open → clarifying↻ → submitted → closed.
 
+## Pipeline v1 (M1b)
+Skills (invoke in a product repo with the plugin installed):
+- `azovsoft:intake` — P0: loop install (G0 auto) + normalize + gap questions → G1 deck
+- `azovsoft:plan` — P1: OpenSpec deltas + design + tasks + eval-spec escrow → G2 deck
+- `azovsoft:implement` — P2: test-first execution with red/green evidence
+- `azovsoft:verify` — P3: escrow verification + trajectory-lite → G3 deck → archive
+- `azovsoft:ask` — the deck gate driver used by all of the above
+Stack packs: `stacks/garmin/` (verify.sh + acceptance vocabulary). Product marker: `.azovsoft.json`.
+
 ## Install into Claude Code (local)
 In any Claude Code session:
 1. `/plugin marketplace add /Users/vladf/effortless_studio/azovsoft`
