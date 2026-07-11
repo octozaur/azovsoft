@@ -22,6 +22,7 @@ AZOV="${CLAUDE_PLUGIN_ROOT:-/Users/vladf/effortless_studio/azovsoft}"
 8. Коли deck-процес завершився: **0** → з його stdout візьми рядок `{"decision":"<шлях>"}`, прочитай файл рішення; **3** → таймаут: гейт = NOT_EARNED, запиши в run.json і ескалюй людині коротким повідомленням у чат (єдиний легальний випадок чату — «deck протух»); **2** → внутрішня помилка: полагодь deck.json і перезапусти.
 9. Запиши в run.json продукту гейт-запис: {gate, result: PASS (сабмічено) | NOT_EARNED (таймаут), scope_n: кількість items, evidence: шлях decision}.
 10. Нічого не видаляй: deck.json (з тредами), inbox/outbox, journal.jsonl, decision — це аудиторський слід.
+11. Corrections (M-5): відкриті corrections продукту сервер показує банером автоматично; НАСТУПНИЙ deck після появи correction ЗОБОВʼЯЗАНИЙ містити item диспозиції для кожної відкритої (options: resolved / waived / invalid + пояснення в нотатці); диспозиція записується оновленням status у runs/corrections.jsonl (перепиши файл).
 
 ## Правила
 - Non-blocking питання НЕ зупиняють роботу: продовжуй з default і зафіксуй це припущення; коли рішення прийде — застосуй, якщо відрізняється.

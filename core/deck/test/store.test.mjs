@@ -1,6 +1,6 @@
 import { test, beforeEach } from "node:test";
 import assert from "node:assert";
-import { mkdtempSync, writeFileSync, appendFileSync, readFileSync, existsSync, readdirSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, appendFileSync, readFileSync, existsSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DeckStore } from "../store.mjs";
@@ -102,4 +102,42 @@ test("journal records clarifying and submitted transitions", () => {
   assert.ok(states.includes("clarifying"));
   assert.ok(states.includes("submitted"));
   assert.strictEqual(states.filter((x) => x === "clarifying").length, 1); // once, not per message
+});
+
+test("addCorrection writes product-level corrections.jsonl and returns open entry", () => {
+  // Build tmp tree: <tmp>/runs/decks/x/deck.json
+  const tmp = mkdtempSync(join(tmpdir(), "corr-"));
+  const deckDir = join(tmp, "runs", "decks", "x");
+  mkdirSync(deckDir, { recursive: true });
+  writeFileSync(join(deckDir, "deck.json"), JSON.stringify(DECK));
+  const s = new DeckStore(deckDir);
+  const entry = s.addCorrection("some text");
+  // corrections.jsonl lives at <tmp>/runs/corrections.jsonl
+  const corrPath = join(tmp, "runs", "corrections.jsonl");
+  assert.ok(existsSync(corrPath), "corrections.jsonl must exist");
+  const lines = readFileSync(corrPath, "utf8").trim().split("\n");
+  assert.strictEqual(lines.length, 1);
+  const parsed = JSON.parse(lines[0]);
+  assert.strictEqual(parsed.id, "C-1");
+  assert.strictEqual(parsed.text, "some text");
+  assert.strictEqual(parsed.status, "open");
+  assert.ok(parsed.ts, "must have ts");
+  // returned entry must match
+  assert.deepStrictEqual(entry, parsed);
+});
+
+test("openCorrections returns only open entries and skips bad lines", () => {
+  const tmp = mkdtempSync(join(tmpdir(), "corr2-"));
+  const deckDir = join(tmp, "runs", "decks", "y");
+  mkdirSync(deckDir, { recursive: true });
+  writeFileSync(join(deckDir, "deck.json"), JSON.stringify(DECK));
+  const corrPath = join(tmp, "runs", "corrections.jsonl");
+  // one open, one resolved, one garbage line
+  appendFileSync(corrPath, JSON.stringify({ id: "C-1", text: "open one", ts: "2026-01-01T00:00:00.000Z", status: "open" }) + "\n");
+  appendFileSync(corrPath, JSON.stringify({ id: "C-2", text: "resolved one", ts: "2026-01-01T00:00:00.000Z", status: "resolved" }) + "\n");
+  appendFileSync(corrPath, "NOT_VALID_JSON\n");
+  const s = new DeckStore(deckDir);
+  const open = s.openCorrections();
+  assert.strictEqual(open.length, 1);
+  assert.strictEqual(open[0].id, "C-1");
 });

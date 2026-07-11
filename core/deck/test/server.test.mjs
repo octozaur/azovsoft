@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert";
-import { mkdtempSync, writeFileSync, appendFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, appendFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DeckStore } from "../store.mjs";
@@ -16,6 +16,17 @@ function boot(onSubmitted = () => {}) {
   const store = new DeckStore(dir);
   const { server, close } = createDeckServer(store, { onSubmitted, pollMs: 50 });
   return new Promise((res) => server.listen(0, () => res({ dir, store, close, port: server.address().port })));
+}
+
+// Boot server with product-level dir layout (runs/decks/<id>)
+function bootProduct(onSubmitted = () => {}) {
+  const tmp = mkdtempSync(join(tmpdir(), "decksrvprod-"));
+  const deckDir = join(tmp, "runs", "decks", "d1");
+  mkdirSync(deckDir, { recursive: true });
+  writeFileSync(join(deckDir, "deck.json"), JSON.stringify(DECK));
+  const store = new DeckStore(deckDir);
+  const { server, close } = createDeckServer(store, { onSubmitted, pollMs: 50 });
+  return new Promise((res) => server.listen(0, () => res({ tmp, deckDir, store, close, port: server.address().port })));
 }
 
 test("state + clarify roundtrip", async () => {
@@ -67,5 +78,27 @@ test("submit with empty body → 400 and deck not submitted", async () => {
   // Deck must NOT be submitted after the rejected call
   const st = await (await fetch(`http://127.0.0.1:${port}/api/state`)).json();
   assert.ok(!st.submitted);
+  close();
+});
+
+test("POST /api/correction → 200 and state exposes open_corrections", async () => {
+  const { close, port } = await bootProduct();
+  // Empty text → 400
+  const bad = await fetch(`http://127.0.0.1:${port}/api/correction`, {
+    method: "POST", body: JSON.stringify({ text: "" })
+  });
+  assert.strictEqual(bad.status, 400);
+  // Valid text → 200
+  const r = await fetch(`http://127.0.0.1:${port}/api/correction`, {
+    method: "POST", body: JSON.stringify({ text: "something wrong" })
+  });
+  assert.strictEqual(r.status, 200);
+  const body = await r.json();
+  assert.ok(body.entry);
+  assert.strictEqual(body.entry.status, "open");
+  // GET /api/state must include open_corrections
+  const st = await (await fetch(`http://127.0.0.1:${port}/api/state`)).json();
+  assert.ok(Array.isArray(st.open_corrections), "open_corrections must be array");
+  assert.strictEqual(st.open_corrections.length, 1);
   close();
 });

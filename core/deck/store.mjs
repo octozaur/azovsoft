@@ -10,6 +10,7 @@ export class DeckStore {
     this.outboxPath = join(deckDir, "outbox.jsonl");
     this.decisionsDir = join(deckDir, "decisions");
     this.journalPath = join(deckDir, "journal.jsonl");
+    this.correctionsPath = join(deckDir, "..", "..", "corrections.jsonl");
     this.outboxOffset = 0;
     this.deck = JSON.parse(readFileSync(this.deckPath, "utf8"));
   }
@@ -73,5 +74,31 @@ export class DeckStore {
     this.#persist();
     this.journal("submitted");
     return p;
+  }
+  addCorrection(text) {
+    let count = 0;
+    if (existsSync(this.correctionsPath)) {
+      for (const line of readFileSync(this.correctionsPath, "utf8").split("\n")) {
+        if (!line.trim()) continue;
+        try { JSON.parse(line); count++; } catch { /* skip */ }
+      }
+    }
+    const entry = { id: `C-${count + 1}`, text, ts: new Date().toISOString(), status: "open" };
+    appendFileSync(this.correctionsPath, JSON.stringify(entry) + "\n");
+    return entry;
+  }
+  openCorrections() {
+    if (!existsSync(this.correctionsPath)) return [];
+    const result = [];
+    for (const line of readFileSync(this.correctionsPath, "utf8").split("\n")) {
+      if (!line.trim()) continue;
+      try {
+        const parsed = JSON.parse(line);
+        if (parsed.status === "open") result.push(parsed);
+      } catch (e) {
+        console.error(`corrections: skipping bad line: ${line.slice(0, 120)}`);
+      }
+    }
+    return result;
   }
 }

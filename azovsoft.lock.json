@@ -11,9 +11,9 @@
     "core/scripts/run-fixtures.mjs": "c41d18ba3dc9ffdc1cbb840cdb95659d5e5c98a86b96ef68491aeeb3eb777715",
     "core/scripts/validate-schemas.mjs": "57c1ce2c2d344abca279c7ce4265e728f9447c18135a3b046574e0e80d215b0a",
     "core/deck/deck.mjs": "33095e8b427c6809a84ea462e055d860b4e5131bf4de18c78a242a71f7362fce",
-    "core/deck/server.mjs": "17a592fdd355f484ee393979b9121e4bf8dfbb8f3306850140c3f6facfbd13fe",
-    "core/deck/store.mjs": "f279894b78ee2d6dce190489b3ab67c6f7837db7b17335ff56194d4b4a8ebfa5",
-    "core/deck/template.html": "a7718e2a29ded3ba5eee5c64c99b003caecca1cb0e9e1ad0e94759e084537554",
+    "core/deck/server.mjs": "17f63db1be1442c5b72d0732bdea86be371b393f35d34c77764f65411db741c8",
+    "core/deck/store.mjs": "5fd47d0ef521ffb816a9f1e43209a03a7c9f0ae6bbcb208db1b3dad16ccf890f",
+    "core/deck/template.html": "e19d6f7adb0f6ef95438de17d0dce3467982f81978acd8e70945bdb3c1fcc182",
     "core/deck/watch-inbox.mjs": "3cb6569e87bd101f272ee8e46cf69ff59666f21f6d553b8f9cd21930f7902c8b",
     "package.json": "4d31d3f7995ff3bea7021655f0f5ea6966d736fc3fe8f01ecba010973a8699b5"
   }

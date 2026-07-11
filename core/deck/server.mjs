@@ -31,7 +31,7 @@ export function createDeckServer(store, { onSubmitted = () => {}, pollMs = 300 }
           : "<h1>template.html missing</h1>";
         return res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }).end(html);
       }
-      if (req.method === "GET" && req.url === "/api/state") return json(res, 200, store.state());
+      if (req.method === "GET" && req.url === "/api/state") return json(res, 200, { ...store.state(), open_corrections: store.openCorrections() });
       if (req.method === "GET" && req.url === "/api/events") {
         res.writeHead(200, {
           "Content-Type": "text/event-stream", "Cache-Control": "no-cache", Connection: "keep-alive"
@@ -54,6 +54,12 @@ export function createDeckServer(store, { onSubmitted = () => {}, pollMs = 300 }
         json(res, 200, { decision });
         onSubmitted(decision);
         return;
+      }
+      if (req.method === "POST" && req.url === "/api/correction") {
+        const { text } = await body(req);
+        if (!text || !text.trim()) return json(res, 400, { error: "text required" });
+        const entry = store.addCorrection(text);
+        return json(res, 200, { entry });
       }
       json(res, 404, { error: "not found" });
     } catch (e) {
