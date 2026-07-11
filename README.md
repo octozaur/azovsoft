@@ -33,6 +33,10 @@ Stack packs: `stacks/garmin/` (verify.sh + acceptance vocabulary). Product marke
 - Registries: core/checks/registry.json (every check declares its M-10 tier) + lessons/index.json validated by check-lessons-valid.
 - Ops dashboard: `node core/scripts/ops-dashboard.mjs --product <dir>` → runs/ops.html (gates, lessons, decks, corrections).
 
+## Eval layer (M2)
+- Deterministic audits: check-run-valid (run.json vs schema), check-trajectory (red-before-green per task), check-escrow-coverage (every escrow row reaches the G3 deck) — invoked by azovsoft:verify.
+- LM judges (fresh context, maker≠checker): agents/judge.md (rubric grading), agents/adversarial-reviewer.md (refute claims), agents/trajectory-auditor.md (process honesty). Rubric template: core/templates/rubric.md.
+
 ## Install into Claude Code (local)
 In any Claude Code session:
 1. `/plugin marketplace add /Users/vladf/effortless_studio/azovsoft`

@@ -19,7 +19,7 @@
     "core/deck/store.mjs": "25903451d89863ef388d44f0b91bf89bffd6cea5c5621eec596b7e3e34d8681d",
     "core/deck/template.html": "fe53294cb80ebf5a10e75fdd0eeed5ad33c20af7e94727ed4ba92bb663ddcf7c",
     "core/deck/watch-inbox.mjs": "3cb6569e87bd101f272ee8e46cf69ff59666f21f6d553b8f9cd21930f7902c8b",
-    "package.json": "fce964baa6b6c52d45d3430a2f621c2459915ee13dc355a09ec21967872993c0",
+    "package.json": "ee18dcadd9e568c6efb0d3f5c595aeb769762486296072613c17b9096ac0493d",
     "core/checks/registry.json": "0e41e57e8d03e7c333692dbd0396c1413d5b6209ec40a678d0bf7b02eb3206be"
   }
 }
