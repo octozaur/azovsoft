@@ -1,0 +1,9 @@
+[
+  {
+    "name": "check-a",
+    "tier": "hard",
+    "description": "Fixture stub check used to verify registry coverage enforcement.",
+    "script": "core/checks/check-a.mjs",
+    "fixtures": "core/checks/fixtures/check-a"
+  }
+]

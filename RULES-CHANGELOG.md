@@ -11,3 +11,4 @@
 | 2026-07-10 | check-loop-installed (G0) | added | hard | vladf | M1b: deterministic core of gate G0 |
 | 2026-07-10 | check-tests-wired | added | hard | vladf | M1a review rec 6: silent-untested-file vector |
 | 2026-07-11 | check-lessons-valid | added | hard | vladf | M3: lesson registries must satisfy schema (M-7) |
+| 2026-07-11 | check-registry | added | hard | vladf | M3: every check must declare its M-10 tier |

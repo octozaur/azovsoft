@@ -1,0 +1,44 @@
+[
+  {
+    "name": "check-json-valid",
+    "tier": "hard",
+    "description": "Every JSON file tracked by the harness parses without error.",
+    "script": "core/checks/check-json-valid.mjs",
+    "fixtures": "core/checks/fixtures/check-json-valid"
+  },
+  {
+    "name": "check-lock",
+    "tier": "hard",
+    "description": "All .mjs and template.html files match their SHA-256 hashes in azovsoft.lock.json.",
+    "script": "core/checks/check-lock.mjs",
+    "fixtures": "core/checks/fixtures/check-lock"
+  },
+  {
+    "name": "check-loop-installed",
+    "tier": "hard",
+    "description": "The azovsoft loop is installed in the target project (.azovsoft.json present and valid, required dirs exist).",
+    "script": "core/checks/check-loop-installed.mjs",
+    "fixtures": "core/checks/fixtures/check-loop-installed"
+  },
+  {
+    "name": "check-tests-wired",
+    "tier": "hard",
+    "description": "Every .mjs file under core/ that is not a test or script has a corresponding test file wired into the npm test command.",
+    "script": "core/checks/check-tests-wired.mjs",
+    "fixtures": "core/checks/fixtures/check-tests-wired"
+  },
+  {
+    "name": "check-lessons-valid",
+    "tier": "hard",
+    "description": "Every lessons/index.json in the target project satisfies the lesson schema.",
+    "script": "core/checks/check-lessons-valid.mjs",
+    "fixtures": "core/checks/fixtures/check-lessons-valid"
+  },
+  {
+    "name": "check-registry",
+    "tier": "hard",
+    "description": "Every check-*.mjs script in core/checks/ has a registry entry with a declared M-10 tier.",
+    "script": "core/checks/check-registry.mjs",
+    "fixtures": "core/checks/fixtures/check-registry"
+  }
+]
