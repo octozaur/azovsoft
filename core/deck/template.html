@@ -58,6 +58,7 @@ place-items:center;text-align:center;color:var(--green);font:600 18px/1.8 var(--
 <button id="submit" class="btn">SUBMIT →</button>
 <div id="overlay"><div>✓ SUBMITTED<br><small style="color:var(--dim)">відповіді передані в сесію · сервер закривається · вкладку можна закрити</small></div></div>
 <script>
+/*MD_RENDERER*/
 const chosen = {}, notes = {}, customs = {};
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 

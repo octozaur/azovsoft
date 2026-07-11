@@ -16,7 +16,7 @@ test("GET / serves template with title and required UI hooks", async () => {
   await new Promise((r) => server.listen(0, r));
   const html = await (await fetch(`http://127.0.0.1:${server.address().port}/`)).text();
   assert.ok(html.includes("ТестДек"));                          // title injected
-  for (const marker of ['id="items"', 'id="submit"', "EventSource", "/api/state", "/api/clarify", "/api/submit", "corrbar", "corrtext", "/api/correction"])
+  for (const marker of ['id="items"', 'id="submit"', "EventSource", "/api/state", "/api/clarify", "/api/submit", "corrbar", "corrtext", "/api/correction", "function renderMd"])
     assert.ok(html.includes(marker), `missing: ${marker}`);
   close();
 });
