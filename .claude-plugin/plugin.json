@@ -1,6 +1,6 @@
 {
   "name": "azovsoft",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "AzovSoft — universal spec-driven app-factory harness. Core loop: intake → plan → implement → verify → learn, with three-valued gates and fixture-proven checks.",
   "author": { "name": "vladf" }
 }

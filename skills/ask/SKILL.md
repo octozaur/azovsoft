@@ -10,6 +10,7 @@ AZOV="${CLAUDE_PLUGIN_ROOT:-/Users/vladf/effortless_studio/azovsoft}"
 ## Вхід
 - `deck.json` payload: { deck_id, mode: questions|approval|review|diff, title, context_md, items[] } — items за схемою azovsoft/question.
 - Тека прогону в продукті: `runs/decks/<deck_id>/`.
+- **Для рев'ю документів**: поклади ПОВНИЙ вміст кожного md-файлу в items[].md_documents [{id: імʼя-файлу, title, content}] — вміст вморожується в deck.json (аудит: рев'ю зафіксоване дослівно). Annotations з decision (цитата+коментар) обробляй як точкові request-changes: кожна аннотація мусить отримати відповідь (правку або пояснення) до закриття гейта.
 
 ## Процедура
 1. Створи теку `runs/decks/<deck_id>/`, запиши `deck.json`.

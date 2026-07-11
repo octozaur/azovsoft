@@ -18,6 +18,13 @@ Every human interaction in the pipeline goes through a deck — never chat.
   Submit writes `decisions/<ts>.json` (azovsoft/decision schema) and the server self-terminates.
 - Lifecycle: open → clarifying↻ → submitted → closed.
 
+## Deck v2 (MD review)
+Styled markdown document review with T1 escape-first renderer, T4 md panels + selection comments, T3 /api/annotate for anchored quote+prefix/suffix.
+- **md_documents**: items[].md_documents [{id: filename, title, content}] — full content embedded in deck.json at build time (audit trail: review frozen verbatim).
+- **Annotations**: quotes + comments from human selections convert to request-changes in decision; each annotation requires a response (fix or explanation) before gate close.
+- **TTS**: Web Speech API, rates 0.5–2.0, system voices, no API keys required.
+- **Honest limits**: annotation anchoring by exact quote-search highlights first occurrence (prefix/suffix stored for future sub-fragment precision); TTS quality limited to system voice timbre; Safari may require a user gesture per utterance chain (play button satisfies it); no additional API keys or third-party services needed.
+
 ## Pipeline v1 (M1b)
 Skills (invoke in a product repo with the plugin installed):
 - `azovsoft:intake` — P0: loop install (G0 auto) + normalize + gap questions → G1 deck
