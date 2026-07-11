@@ -61,6 +61,12 @@ export function createDeckServer(store, { onSubmitted = () => {}, pollMs = 300 }
         onSubmitted(decision);
         return;
       }
+      if (req.method === "POST" && req.url === "/api/annotate") {
+        if (store.isSubmitted()) return json(res, 409, { error: "already submitted" });
+        const { item_id, annotation } = await body(req);
+        const entry = store.addAnnotation(item_id, annotation);
+        return json(res, 200, { entry });
+      }
       if (req.method === "POST" && req.url === "/api/correction") {
         const { text } = await body(req);
         if (!text || !text.trim()) return json(res, 400, { error: "text required" });

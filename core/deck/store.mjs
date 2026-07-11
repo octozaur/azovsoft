@@ -24,6 +24,37 @@ export class DeckStore {
     it.clarification_thread ||= [];
     return it;
   }
+  addAnnotation(itemId, ann) {
+    if (!ann || typeof ann.document_id !== "string" || !ann.document_id)
+      throw new Error("annotation must have document_id string");
+    if (typeof ann.quote !== "string" || !ann.quote)
+      throw new Error("annotation must have quote string");
+    if (typeof ann.text !== "string" || !ann.text)
+      throw new Error("annotation must have text string");
+    const item = this.#item(itemId);
+    item.annotations ||= [];
+    // max+1 scan across all items (same as addCorrection does for C-<n>)
+    let maxN = 0;
+    for (const it of this.deck.items) {
+      for (const a of (it.annotations || [])) {
+        const m = String(a.id || "").match(/^A-(\d+)$/);
+        if (m) { const n = parseInt(m[1], 10); if (n > maxN) maxN = n; }
+      }
+    }
+    const entry = {
+      id: `A-${maxN + 1}`,
+      document_id: ann.document_id,
+      quote: ann.quote,
+      text: ann.text,
+      ts: new Date().toISOString()
+    };
+    if (ann.prefix !== undefined) entry.prefix = ann.prefix;
+    if (ann.suffix !== undefined) entry.suffix = ann.suffix;
+    item.annotations.push(entry);
+    this.#persist();
+    this.journal("annotated");
+    return entry;
+  }
   addClarification(itemId, text) {
     const entry = { author: "human", text, ts: new Date().toISOString() };
     this.#item(itemId).clarification_thread.push(entry);
@@ -64,9 +95,16 @@ export class DeckStore {
     if (!Array.isArray(answers) || answers.some(a => !a || typeof a.question_id !== "string" || typeof a.choice !== "string"))
       throw new Error("invalid answers");
     mkdirSync(this.decisionsDir, { recursive: true });
+    const annotations = [];
+    for (const it of this.deck.items) {
+      for (const a of (it.annotations || [])) {
+        annotations.push({ ...a, item_id: it.id });
+      }
+    }
     const decision = {
       deck_id: this.deck.deck_id, mode: this.deck.mode,
-      submitted_at: new Date().toISOString(), answers
+      submitted_at: new Date().toISOString(), answers,
+      annotations
     };
     const p = join(this.decisionsDir, `${decision.submitted_at.replaceAll(":", "-")}.json`);
     writeFileSync(p, JSON.stringify(decision, null, 2) + "\n");
