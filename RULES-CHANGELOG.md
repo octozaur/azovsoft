@@ -15,3 +15,4 @@
 | 2026-07-11 | lesson fixtures gate extended to upstreamed; registry under lock | tightened | hard | vladf | M3 whole-branch review I1, I5 |
 | 2026-07-11 | check-run-valid | added | hard | vladf | M2: run.json audit trail must satisfy schema at runtime |
 | 2026-07-11 | check-escrow-coverage | added | hard | vladf | M2: every escrow row must reach the G3 deck |
+| 2026-07-11 | check-trajectory | added | hard | vladf | M2: red-before-green evidence per task (deterministic layer) |

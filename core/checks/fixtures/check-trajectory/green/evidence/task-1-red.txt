@@ -1,0 +1,2 @@
+RED: check-trajectory.mjs does not exist yet
+Expected to find core/checks/check-trajectory.mjs

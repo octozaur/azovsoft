@@ -1,0 +1,3 @@
+RED: registry.json and changelog lack check-trajectory entry
+Expected to find check-trajectory in registry.json tier hard
+Missing changelog row for check-trajectory feature

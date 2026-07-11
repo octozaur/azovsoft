@@ -1,0 +1,2 @@
+GREEN: check-trajectory.mjs implementation complete
+File created at core/checks/check-trajectory.mjs with full validation logic.

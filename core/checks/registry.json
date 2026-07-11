@@ -54,5 +54,12 @@
     "description": "Every requirement in the acceptance escrow table appears in at least one deck item's impact, context, or title.",
     "script": "core/checks/check-escrow-coverage.mjs",
     "fixtures": "core/checks/fixtures/check-escrow-coverage"
+  },
+  {
+    "name": "check-trajectory",
+    "tier": "hard",
+    "description": "For every task in change/tasks.md, evidence dir contains red (or note) + green files matching task ranges.",
+    "script": "core/checks/check-trajectory.mjs",
+    "fixtures": "core/checks/fixtures/check-trajectory"
   }
 ]

@@ -1,0 +1,4 @@
+GREEN: registry and changelog updated, lock regenerated
+registry.json: added check-trajectory entry with tier hard
+RULES-CHANGELOG.md: added row for check-trajectory M2 feature
+azovsoft.lock.json: regenerated in same commit
