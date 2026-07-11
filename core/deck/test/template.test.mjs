@@ -73,7 +73,7 @@ test("template contains TTS voice playback markers", async () => {
   try {
     await new Promise((r) => server.listen(0, r));
     const html = await (await fetch(`http://127.0.0.1:${server.address().port}/`)).text();
-    for (const marker of ["ttsbtn", "speechSynthesis", "getVoices", "azov-tts"])
+    for (const marker of ["ttsbtn", "speechSynthesis", "getVoices", "azov-tts", "_ttsGen"])
       assert.ok(html.includes(marker), `missing TTS marker: ${marker}`);
   } finally {
     close();

@@ -353,8 +353,9 @@ async function main() {
 }
 
 // --- TTS: voice playback with speed control ---
-let _ttsActive = null; // { slot, stop } — only one doc speaking at a time
+let _ttsActive = null; // { slot, queue, idx, rateSel, voiceSel, paused } — only one doc speaking at a time
 let _ttsUtterance = null; // keep live reference to prevent GC in Chrome
+let _ttsGen = 0; // generation counter — incremented on every cancel/stop; callbacks check against captured value
 
 function _ttsLoadPrefs() {
   try { return JSON.parse(localStorage.getItem("azov-tts") || "{}"); } catch (_) { return {}; }
@@ -390,6 +391,7 @@ function _ttsBuildQueue(mdbody) {
 
 function _ttsStop(slotEl) {
   if (_ttsActive && _ttsActive.slot === slotEl) {
+    _ttsGen++; // invalidate any in-flight utterance callbacks
     speechSynthesis.cancel();
     _ttsUtterance = null;
     const { queue } = _ttsActive;
@@ -403,6 +405,7 @@ function _ttsStop(slotEl) {
 function _ttsStopAll() {
   if (_ttsActive) {
     const prev = _ttsActive;
+    _ttsGen++; // invalidate any in-flight utterance callbacks
     speechSynthesis.cancel();
     _ttsUtterance = null;
     if (prev.queue) prev.queue.forEach((b) => b.el.classList.remove("reading"));
@@ -438,14 +441,15 @@ function _ttsSpeak(slotEl, mdbody, queue, idx, rateSel, voiceSel) {
   _ttsUtterance = utt; // keep live reference
 
   _ttsActive = { slot: slotEl, queue, idx, rateSel, voiceSel, paused: false };
+  const gen = ++_ttsGen; // generation for this utterance — stale callbacks will see gen !== _ttsGen
 
   utt.onend = () => {
-    if (!_ttsActive || _ttsActive.slot !== slotEl) return;
+    if (gen !== _ttsGen) return; // stale callback from a cancelled/superseded utterance
     _ttsSpeak(slotEl, mdbody, queue, idx + 1, rateSel, voiceSel);
   };
   utt.onerror = (ev) => {
+    if (gen !== _ttsGen) return; // stale callback from a cancelled/superseded utterance
     if (ev.error === "interrupted" || ev.error === "canceled") return;
-    if (!_ttsActive || _ttsActive.slot !== slotEl) return;
     _ttsSpeak(slotEl, mdbody, queue, idx + 1, rateSel, voiceSel);
   };
   speechSynthesis.speak(utt);
@@ -521,6 +525,7 @@ function initTTS() {
       if (_ttsActive && _ttsActive.slot === slot) {
         const curIdx = _ttsActive.idx;
         const queue = _ttsActive.queue;
+        _ttsGen++; // invalidate the in-flight utterance callback before cancel()
         speechSynthesis.cancel();
         _ttsUtterance = null;
         _ttsSpeak(slot, mdbody, queue, curIdx, rateSel, voiceSel);
@@ -559,7 +564,7 @@ function initTTS() {
 
   // cancel on page unload
   window.addEventListener("beforeunload", () => {
-    try { speechSynthesis.cancel(); } catch (_) {}
+    try { _ttsGen++; speechSynthesis.cancel(); } catch (_) {}
   });
 }
 
