@@ -179,6 +179,30 @@ test("setDisposition throws on unknown id", () => {
   assert.throws(() => s.setDisposition("C-999", "resolved"), /unknown correction/);
 });
 
+test("addAnnotation throws when document_id is not in item md_documents", () => {
+  const deckWithDocs = {
+    deck_id: "deck-test", mode: "questions", title: "t",
+    items: [{ id: "Q-1", title: "q?", options: [{ label: "A" }], clarification_thread: [],
+              md_documents: [{ id: "doc-real" }] }]
+  };
+  const tmpDir = mkdtempSync(join(tmpdir(), "deck-docval-"));
+  writeFileSync(join(tmpDir, "deck.json"), JSON.stringify(deckWithDocs));
+  const s = new DeckStore(tmpDir);
+  assert.throws(
+    () => s.addAnnotation("Q-1", { document_id: "doc-fabricated", quote: "q", text: "t" }),
+    /unknown document_id/
+  );
+});
+
+test("addAnnotation throws when item has no md_documents (old-style deck)", () => {
+  // DECK from beforeEach has items with no md_documents field at all
+  const s = new DeckStore(dir);
+  assert.throws(
+    () => s.addAnnotation("Q-1", { document_id: "doc-1", quote: "q", text: "t" }),
+    /unknown document_id/
+  );
+});
+
 test("openCorrections returns only open entries and skips bad lines", () => {
   const tmp = mkdtempSync(join(tmpdir(), "corr2-"));
   const deckDir = join(tmp, "runs", "decks", "y");

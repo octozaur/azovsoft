@@ -8,8 +8,10 @@ import { DeckStore } from "../store.mjs";
 const DECK = {
   deck_id: "deck-ann-test", mode: "questions", title: "Annotation Test",
   items: [
-    { id: "Q-1", title: "first?", options: [{ label: "A" }], clarification_thread: [] },
-    { id: "Q-2", title: "second?", options: [{ label: "B" }], clarification_thread: [] }
+    { id: "Q-1", title: "first?", options: [{ label: "A" }], clarification_thread: [],
+      md_documents: [{ id: "doc-1" }, { id: "doc-2" }] },
+    { id: "Q-2", title: "second?", options: [{ label: "B" }], clarification_thread: [],
+      md_documents: [{ id: "doc-1" }, { id: "doc-2" }] }
   ]
 };
 

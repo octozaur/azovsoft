@@ -32,6 +32,9 @@ export class DeckStore {
     if (typeof ann.text !== "string" || !ann.text)
       throw new Error("annotation must have text string");
     const item = this.#item(itemId);
+    const docs = item.md_documents || [];
+    if (!docs.some((d) => d.id === ann.document_id))
+      throw new Error(`unknown document_id on item ${itemId}: ${ann.document_id}`);
     item.annotations ||= [];
     // max+1 scan across all items (same as addCorrection does for C-<n>)
     let maxN = 0;

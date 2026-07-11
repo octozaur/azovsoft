@@ -8,7 +8,8 @@ import { createDeckServer } from "../server.mjs";
 
 const DECK = {
   deck_id: "deck-test", mode: "questions", title: "СрвТест",
-  items: [{ id: "Q-1", title: "q?", options: [{ label: "A" }], clarification_thread: [] }]
+  items: [{ id: "Q-1", title: "q?", options: [{ label: "A" }], clarification_thread: [],
+            md_documents: [{ id: "doc-1" }] }]
 };
 function boot(onSubmitted = () => {}) {
   const dir = mkdtempSync(join(tmpdir(), "decksrv-"));
@@ -83,42 +84,51 @@ test("submit with empty body → 400 and deck not submitted", async () => {
 
 test("POST /api/annotate roundtrip → 200 {entry}", async () => {
   const { close, port } = await boot();
-  const r = await fetch(`http://127.0.0.1:${port}/api/annotate`, {
-    method: "POST",
-    body: JSON.stringify({ item_id: "Q-1", annotation: { document_id: "doc-1", quote: "some text", text: "my note" } })
-  });
-  assert.strictEqual(r.status, 200);
-  const body = await r.json();
-  assert.ok(body.entry, "response must have entry");
-  assert.strictEqual(body.entry.id, "A-1");
-  assert.strictEqual(body.entry.document_id, "doc-1");
-  assert.strictEqual(body.entry.quote, "some text");
-  assert.strictEqual(body.entry.text, "my note");
-  close();
+  try {
+    const r = await fetch(`http://127.0.0.1:${port}/api/annotate`, {
+      method: "POST",
+      body: JSON.stringify({ item_id: "Q-1", annotation: { document_id: "doc-1", quote: "some text", text: "my note" } })
+    });
+    assert.strictEqual(r.status, 200);
+    const body = await r.json();
+    assert.ok(body.entry, "response must have entry");
+    assert.strictEqual(body.entry.id, "A-1");
+    assert.strictEqual(body.entry.document_id, "doc-1");
+    assert.strictEqual(body.entry.quote, "some text");
+    assert.strictEqual(body.entry.text, "my note");
+  } finally {
+    close();
+  }
 });
 
 test("POST /api/annotate bad shape → 400", async () => {
   const { close, port } = await boot();
-  const r = await fetch(`http://127.0.0.1:${port}/api/annotate`, {
-    method: "POST",
-    body: JSON.stringify({ item_id: "Q-1", annotation: { document_id: "doc-1" } })
-  });
-  assert.strictEqual(r.status, 400);
-  close();
+  try {
+    const r = await fetch(`http://127.0.0.1:${port}/api/annotate`, {
+      method: "POST",
+      body: JSON.stringify({ item_id: "Q-1", annotation: { document_id: "doc-1" } })
+    });
+    assert.strictEqual(r.status, 400);
+  } finally {
+    close();
+  }
 });
 
 test("POST /api/annotate after submit → 409", async () => {
   const { close, port } = await boot();
-  await fetch(`http://127.0.0.1:${port}/api/submit`, {
-    method: "POST",
-    body: JSON.stringify({ answers: [{ question_id: "Q-1", choice: "A" }] })
-  });
-  const r = await fetch(`http://127.0.0.1:${port}/api/annotate`, {
-    method: "POST",
-    body: JSON.stringify({ item_id: "Q-1", annotation: { document_id: "doc-1", quote: "q", text: "t" } })
-  });
-  assert.strictEqual(r.status, 409);
-  close();
+  try {
+    await fetch(`http://127.0.0.1:${port}/api/submit`, {
+      method: "POST",
+      body: JSON.stringify({ answers: [{ question_id: "Q-1", choice: "A" }] })
+    });
+    const r = await fetch(`http://127.0.0.1:${port}/api/annotate`, {
+      method: "POST",
+      body: JSON.stringify({ item_id: "Q-1", annotation: { document_id: "doc-1", quote: "q", text: "t" } })
+    });
+    assert.strictEqual(r.status, 409);
+  } finally {
+    close();
+  }
 });
 
 test("POST /api/correction → 200 and state exposes open_corrections", async () => {
