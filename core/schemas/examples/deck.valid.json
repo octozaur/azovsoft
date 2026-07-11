@@ -13,7 +13,25 @@
         { "label": "Ні, після MVP", "recommended": true },
         { "label": "Так, одразу" }
       ],
-      "clarification_thread": []
+      "clarification_thread": [],
+      "md_documents": [
+        {
+          "id": "doc-001",
+          "title": "Decision Context",
+          "content": "# Context\n\nThis is a markdown document containing decision context."
+        }
+      ],
+      "annotations": [
+        {
+          "id": "ann-001",
+          "document_id": "doc-001",
+          "quote": "decision context",
+          "prefix": "This is a markdown document containing ",
+          "suffix": ".",
+          "text": "This relates to the reversed cards choice",
+          "ts": "2026-07-11T10:00:00Z"
+        }
+      ]
     }
   ]
 

@@ -19,6 +19,22 @@
           "clarifications": { "type": "array", "items": { "type": "object" } }
         }
       }
+    },
+    "annotations": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["id", "document_id", "quote", "text"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "document_id": { "type": "string", "minLength": 1 },
+          "item_id": { "type": "string" },
+          "quote": { "type": "string" },
+          "prefix": { "type": "string" },
+          "suffix": { "type": "string" },
+          "text": { "type": "string" },
+          "ts": { "type": "string" }
+        }
+      }
     }
   }
 }

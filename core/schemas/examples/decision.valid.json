@@ -1,1 +1,19 @@
-{ "deck_id": "deck-001", "mode": "questions", "answers": [{ "question_id": "Q-ARC-001", "choice": "device app" }] }
+{
+  "deck_id": "deck-001",
+  "mode": "questions",
+  "answers": [
+    { "question_id": "Q-ARC-001", "choice": "device app" }
+  ],
+  "annotations": [
+    {
+      "id": "ann-dec-001",
+      "document_id": "doc-001",
+      "item_id": "Q-ARC-001",
+      "quote": "device app",
+      "prefix": "The choice for this question is ",
+      "suffix": " implementation",
+      "text": "This choice aligns with our platform strategy",
+      "ts": "2026-07-11T10:30:00Z"
+    }
+  ]
+}
