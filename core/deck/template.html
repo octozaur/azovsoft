@@ -48,6 +48,7 @@ place-items:center;text-align:center;color:var(--green);font:600 18px/1.8 var(--
 #overlay.on{display:grid}
 .corrbar{border:1.5px solid #c96d6d;border-left:5px solid #e07a7a;border-radius:8px;background:rgba(224,122,122,.08);padding:12px 16px;margin-bottom:18px;font:13px/1.6 var(--ui);color:var(--paper)} .corrbar b{color:#e07a7a;font:600 10px/1 var(--mono);letter-spacing:.2em;display:block;margin-bottom:6px} .corrfoot{margin-top:30px;display:flex;gap:8px;position:relative;z-index:10} .corrfoot textarea{flex:1;min-height:44px}
 .mddoc{border:1px solid var(--line2);border-radius:8px;background:#0d1526;margin-top:14px;overflow:hidden} .mdhead{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:rgba(29,44,79,.35);font:600 12px var(--mono);color:var(--cyan)} .mdbody{padding:14px 18px;font:14px/1.7 var(--ui);color:var(--paper)} .mdbody h1,.mdbody h2,.mdbody h3{color:#fff} .mdbody .mdcode{background:#0a101f;border:1px solid var(--line);border-radius:6px;padding:10px;font:12px/1.6 var(--mono);overflow:auto} .mdbody code{color:var(--cyan);background:rgba(105,210,255,.08);padding:1px 5px;border-radius:4px} .mdbody table{border-collapse:collapse;width:100%} .mdbody th,.mdbody td{border:1px solid var(--line);padding:6px 10px;font-size:13px} .mdbody blockquote{border-left:3px solid var(--amber);margin:8px 0;padding:4px 12px;color:var(--dim)} .mdbody mark{background:rgba(255,180,84,.25);color:inherit;border-bottom:1px dashed var(--amber)} .annpop{position:fixed;z-index:20;background:var(--ink2);border:1px solid var(--amber);border-radius:8px;padding:10px;display:none;box-shadow:0 10px 30px rgba(0,0,0,.5)} .annpop textarea{width:260px;min-height:60px} .annitem{border-left:3px solid var(--amber);padding:6px 10px;margin:6px 14px;font:12px/1.5 var(--ui);color:var(--dim)} .annitem b{color:var(--amber)}
+.tts-slot{display:inline-flex;align-items:center;gap:6px;font:11px var(--mono)} .ttsbtn{padding:3px 8px;border:1px solid var(--line2);border-radius:4px;background:var(--ink2);color:var(--cyan);font:600 11px var(--mono);cursor:pointer;min-width:28px} .ttsbtn:hover{border-color:var(--cyan)} .tts-stop{padding:3px 7px;border:1px solid var(--line2);border-radius:4px;background:var(--ink2);color:var(--mute);font:11px var(--mono);cursor:pointer} .tts-stop:hover{color:var(--paper)} .tts-sel{padding:2px 5px;border:1px solid var(--line2);border-radius:4px;background:#0a101f;color:var(--paper);font:11px var(--mono);max-width:160px} .tts-lbl{color:var(--mute)} .tts-na{color:var(--mute);font:11px var(--mono)} .reading{outline:1px dashed var(--cyan);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -347,7 +348,221 @@ async function main() {
       `<div class="msg session"><b>сесія</b>${esc(entry.text)}</div>`);
   });
   es.addEventListener("submitted", () => document.getElementById("overlay").classList.add("on"));
+
+  initTTS();
 }
+
+// --- TTS: voice playback with speed control ---
+let _ttsActive = null; // { slot, stop } — only one doc speaking at a time
+let _ttsUtterance = null; // keep live reference to prevent GC in Chrome
+
+function _ttsLoadPrefs() {
+  try { return JSON.parse(localStorage.getItem("azov-tts") || "{}"); } catch (_) { return {}; }
+}
+function _ttsSavePrefs(obj) {
+  try { localStorage.setItem("azov-tts", JSON.stringify(obj)); } catch (_) {}
+}
+function _ttsPopulateVoices(sel) {
+  const voices = speechSynthesis.getVoices();
+  if (!voices.length) return;
+  const prefs = _ttsLoadPrefs();
+  const uk = voices.filter((v) => v.lang && v.lang.startsWith("uk"));
+  const en = voices.filter((v) => v.lang && v.lang.startsWith("en"));
+  const rest = voices.filter((v) => !v.lang || (!v.lang.startsWith("uk") && !v.lang.startsWith("en")));
+  const ordered = [...uk, ...en, ...rest];
+  const prev = sel.value;
+  sel.innerHTML = "";
+  ordered.forEach((v) => {
+    const opt = document.createElement("option");
+    opt.value = v.name;
+    opt.textContent = v.name;
+    sel.appendChild(opt);
+  });
+  // restore saved voice or previously selected
+  const savedVoice = prefs.voice || prev;
+  if (savedVoice && [...sel.options].some((o) => o.value === savedVoice)) sel.value = savedVoice;
+}
+
+function _ttsBuildQueue(mdbody) {
+  const blocks = Array.from(mdbody.children);
+  return blocks.map((el) => ({ el, text: el.textContent.trim() })).filter((b) => b.text.length > 0);
+}
+
+function _ttsStop(slotEl) {
+  if (_ttsActive && _ttsActive.slot === slotEl) {
+    speechSynthesis.cancel();
+    _ttsUtterance = null;
+    const { queue } = _ttsActive;
+    if (queue) queue.forEach((b) => b.el.classList.remove("reading"));
+    _ttsActive = null;
+    const btn = slotEl.querySelector(".ttsbtn");
+    if (btn) btn.textContent = "▶";
+  }
+}
+
+function _ttsStopAll() {
+  if (_ttsActive) {
+    const prev = _ttsActive;
+    speechSynthesis.cancel();
+    _ttsUtterance = null;
+    if (prev.queue) prev.queue.forEach((b) => b.el.classList.remove("reading"));
+    _ttsActive = null;
+    const btn = prev.slot.querySelector(".ttsbtn");
+    if (btn) btn.textContent = "▶";
+  }
+}
+
+function _ttsSpeak(slotEl, mdbody, queue, idx, rateSel, voiceSel) {
+  if (idx >= queue.length) {
+    // finished
+    queue.forEach((b) => b.el.classList.remove("reading"));
+    _ttsActive = null;
+    _ttsUtterance = null;
+    const btn = slotEl.querySelector(".ttsbtn");
+    if (btn) btn.textContent = "▶";
+    return;
+  }
+  const block = queue[idx];
+  queue.forEach((b) => b.el.classList.remove("reading"));
+  block.el.classList.add("reading");
+  block.el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+  const rate = parseFloat(rateSel.value) || 1;
+  const voiceName = voiceSel.value;
+  const voices = speechSynthesis.getVoices();
+  const voice = voices.find((v) => v.name === voiceName) || null;
+
+  const utt = new SpeechSynthesisUtterance(block.text);
+  utt.rate = rate;
+  if (voice) utt.voice = voice;
+  _ttsUtterance = utt; // keep live reference
+
+  _ttsActive = { slot: slotEl, queue, idx, rateSel, voiceSel, paused: false };
+
+  utt.onend = () => {
+    if (!_ttsActive || _ttsActive.slot !== slotEl) return;
+    _ttsSpeak(slotEl, mdbody, queue, idx + 1, rateSel, voiceSel);
+  };
+  utt.onerror = (ev) => {
+    if (ev.error === "interrupted" || ev.error === "canceled") return;
+    if (!_ttsActive || _ttsActive.slot !== slotEl) return;
+    _ttsSpeak(slotEl, mdbody, queue, idx + 1, rateSel, voiceSel);
+  };
+  speechSynthesis.speak(utt);
+}
+
+function initTTS() {
+  if (typeof speechSynthesis === "undefined") {
+    document.querySelectorAll(".tts-slot").forEach((slot) => {
+      const note = document.createElement("span");
+      note.className = "tts-na";
+      note.textContent = "озвучка недоступна в цьому браузері";
+      slot.appendChild(note);
+    });
+    return;
+  }
+
+  const prefs = _ttsLoadPrefs();
+
+  document.querySelectorAll(".tts-slot").forEach((slot) => {
+    const mddoc = slot.closest(".mddoc");
+    if (!mddoc) return;
+    const mdbody = mddoc.querySelector(".mdbody");
+    if (!mdbody) return;
+
+    // play/pause button
+    const btn = document.createElement("button");
+    btn.className = "ttsbtn";
+    btn.textContent = "▶";
+    btn.title = "Озвучити / Пауза";
+
+    // stop button
+    const stopBtn = document.createElement("button");
+    stopBtn.className = "tts-stop";
+    stopBtn.textContent = "⏹";
+    stopBtn.title = "Зупинити";
+
+    // rate select
+    const rateLbl = document.createElement("span");
+    rateLbl.className = "tts-lbl";
+    rateLbl.textContent = "×";
+    const rateSel = document.createElement("select");
+    rateSel.className = "tts-sel";
+    [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2].forEach((r) => {
+      const opt = document.createElement("option");
+      opt.value = r;
+      opt.textContent = r;
+      if (r === (prefs.rate || 1)) opt.selected = true;
+      rateSel.appendChild(opt);
+    });
+
+    // voice select
+    const voiceSel = document.createElement("select");
+    voiceSel.className = "tts-sel";
+    voiceSel.style.maxWidth = "160px";
+    // placeholder until voices load
+    const ph = document.createElement("option");
+    ph.textContent = "…";
+    voiceSel.appendChild(ph);
+
+    slot.appendChild(btn);
+    slot.appendChild(stopBtn);
+    slot.appendChild(rateLbl);
+    slot.appendChild(rateSel);
+    slot.appendChild(voiceSel);
+
+    // populate voices now and on voiceschanged
+    _ttsPopulateVoices(voiceSel);
+    speechSynthesis.addEventListener("voiceschanged", () => _ttsPopulateVoices(voiceSel));
+
+    // rate change mid-play: restart current block with new rate
+    rateSel.addEventListener("change", () => {
+      _ttsSavePrefs({ rate: parseFloat(rateSel.value), voice: voiceSel.value });
+      if (_ttsActive && _ttsActive.slot === slot) {
+        const curIdx = _ttsActive.idx;
+        const queue = _ttsActive.queue;
+        speechSynthesis.cancel();
+        _ttsUtterance = null;
+        _ttsSpeak(slot, mdbody, queue, curIdx, rateSel, voiceSel);
+      }
+    });
+
+    voiceSel.addEventListener("change", () => {
+      _ttsSavePrefs({ rate: parseFloat(rateSel.value), voice: voiceSel.value });
+    });
+
+    // play/pause button
+    btn.addEventListener("click", () => {
+      if (_ttsActive && _ttsActive.slot === slot) {
+        // currently this doc is speaking
+        if (_ttsActive.paused) {
+          speechSynthesis.resume();
+          _ttsActive.paused = false;
+          btn.textContent = "⏸";
+        } else {
+          speechSynthesis.pause();
+          _ttsActive.paused = true;
+          btn.textContent = "▶";
+        }
+      } else {
+        // start speaking this doc (stop any other)
+        _ttsStopAll();
+        const queue = _ttsBuildQueue(mdbody);
+        if (!queue.length) return;
+        btn.textContent = "⏸";
+        _ttsSpeak(slot, mdbody, queue, 0, rateSel, voiceSel);
+      }
+    });
+
+    stopBtn.addEventListener("click", () => _ttsStop(slot));
+  });
+
+  // cancel on page unload
+  window.addEventListener("beforeunload", () => {
+    try { speechSynthesis.cancel(); } catch (_) {}
+  });
+}
+
 main();
 </script>
 </body>

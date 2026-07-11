@@ -59,3 +59,23 @@ test("template contains md_document panel markup and annotation UI markers", asy
     close();
   }
 });
+
+test("template contains TTS voice playback markers", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "decktpl4-"));
+  writeFileSync(join(dir, "deck.json"), JSON.stringify({
+    deck_id: "d4", mode: "questions", title: "TTS",
+    items: [{
+      id: "Q-1", title: "q?", options: [{ label: "A" }],
+      md_documents: [{ id: "doc-1", title: "Doc", content: "# Hello\nWorld" }]
+    }]
+  }));
+  const { server, close } = createDeckServer(new DeckStore(dir));
+  try {
+    await new Promise((r) => server.listen(0, r));
+    const html = await (await fetch(`http://127.0.0.1:${server.address().port}/`)).text();
+    for (const marker of ["ttsbtn", "speechSynthesis", "getVoices", "azov-tts"])
+      assert.ok(html.includes(marker), `missing TTS marker: ${marker}`);
+  } finally {
+    close();
+  }
+});
