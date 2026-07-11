@@ -1,0 +1,102 @@
+{
+  "deck_id": "diff-p4-pilot",
+  "mode": "diff",
+  "title": "Deck:diff · P4 пілота — зміни фабрики на твоє рев'ю (Q5)",
+  "context_md": "Перший diff-deck. П'ять уроків пілота оброблені через flywheel: кожен отримав виконаний prevention. Зміни фабрики нижче НЕ закомічені — комічу тільки після твого Approve. Бонус: цей deck сам демонструє фікс L-001 — повні тексти в body_md-блоках, яких раніше не було видно.",
+  "items": [
+    {
+      "id": "Q-P4-BODYMD",
+      "title": "L-001 → proven: Deck UI тепер рендерить body_md",
+      "context": "Файли: core/deck/template.html (+CSS .bodymd, +рендер-рядок) і core/deck/test/template.test.mjs (+тест з try/finally — до речі, RED цього тесту знайшов ще й витік сервера при падінні assert-у). Лок перегенеровано. Те, що ти зараз читаєш цей блок моноширинним текстом — і є доказ, що фікс працює.",
+      "body_md": "template.html:\n+ .bodymd { white-space:pre-wrap; font:12px mono; background:#0a101f; border:1px solid; border-radius:6px; padding:12px; max-height:320px; overflow:auto }\n+ ${it.body_md ? `<pre class=\"bodymd\">${esc(it.body_md)}</pre>` : \"\"}\n\ntemplate.test.mjs:\n+ test(\"template renders body_md blocks...\") — RED зафіксовано → GREEN",
+      "blocking": true,
+      "impact": "конституції/діфи стають видимі в деках; L-001 status: proven",
+      "options": [
+        {
+          "label": "Approve",
+          "recommended": true
+        },
+        {
+          "label": "Reject",
+          "description": "відкочу зміну і повернуся з іншим підходом"
+        }
+      ],
+      "clarification_thread": []
+    },
+    {
+      "id": "Q-P4-STACKMD",
+      "title": "L-002/003/004 → STACK.md: секція «Відомі квірки стеку»",
+      "context": "Чотири емпіричні факти з пілота, тепер задокументовані там, де їх читатиме кожен майбутній прогін garmin-стеку.",
+      "body_md": "## Відомі квірки стеку (уроки пілота tetris-mvp, 2026-07-11)\n- monkeydo exit-код бреше (L-002): повертає 1 навіть при чистому PASSED — вердикт тестів ТІЛЬКИ по summary-рядку (^PASSED (), verify.sh це вже робить.\n- Іменування білда (L-004): verify.sh збирає bin/<імʼя-теки-продукту>.prg (basename), НЕ AppName з manifest.\n- sim-screenshot (L-003): авто-скріншот вимагає Screen Recording дозволу; без нього метод чесно даунгрейдиться до manual-visual.\n- KEY_LIGHT не долітає (FR-3 пілота): hard-actions мапити на KEY_MENU (утримання UP) як первинний план.",
+      "blocking": true,
+      "impact": "кожен наступний garmin-прогін успадковує уроки",
+      "options": [
+        {
+          "label": "Approve",
+          "recommended": true
+        },
+        {
+          "label": "Reject"
+        }
+      ],
+      "clarification_thread": []
+    },
+    {
+      "id": "Q-P4-SKILLRULES",
+      "title": "L-004/005 → правила в скіли ask / implement / verify",
+      "context": "Два уроки про поведінку самої сесії-оркестратора стали правилами скілів — фабрика тепер забороняє мені те, на чому я попеклась.",
+      "body_md": "skills/ask/SKILL.md (+2 правила):\n- Deck ЗАВЖДИ стартує через КЕРОВАНИЙ фон — ніколи через shell `&`: осиротілий процес умирає без сабміту (L-005).\n- Відхилення від кроків цього скілу заборонене без записаної причини в run.json (L-005).\n\nskills/implement/SKILL.md (+1):\n- КОЖЕН крок, що декларується виконаним, мусить мати видимий вивід або перевірений артефакт; >/dev/null на кроках-твердженнях заборонений (L-004).\n\nskills/verify/SKILL.md (+секція «Правило доказовості»):\n- Жодних заглушених виводів на кроках-твердженнях; кожен артефакт evidence/ згадується з шляхом.",
+      "blocking": true,
+      "impact": "поведінкові гарантії оркестратора",
+      "options": [
+        {
+          "label": "Approve",
+          "recommended": true
+        },
+        {
+          "label": "Reject"
+        }
+      ],
+      "clarification_thread": []
+    },
+    {
+      "id": "Q-M3-PLAN",
+      "title": "План M3 (Flywheel) — 6 тасок",
+      "context": "Файл: factory/docs/plans/2026-07-11-azovsoft-m3-flywheel.md. Механізує те, що P4 пілота зробив руками.",
+      "body_md": "T1 check-lessons-valid — реєстри уроків валідуються схемою (proven без фікстур = червоний)\nT2 check-registry — кожен чек фабрики зобовʼязаний мати tier-запис (M-10)\nT3 Corrections-as-artifacts — кнопка «Це не те» в Deck, corrections.jsonl, банер відкритих на кожному наступному деку, диспозиція як обовʼязковий item (M-5)\nT4 скіл azovsoft:learn — формалізований P4 (prevention обовʼязковий і виконуваний; upstream тільки через diff-deck)\nT5 ops-dashboard.mjs — статичний HTML стану продукту: гейти (three-valued), уроки, історія рішень, corrections\nT6 wiring: v0.4.0, README, живий smoke ops-дашборда на tetris, тег",
+      "blocking": true,
+      "impact": "виконання стартує одразу після Approve",
+      "options": [
+        {
+          "label": "Approve",
+          "recommended": true
+        },
+        {
+          "label": "Request changes",
+          "description": "деталі в нотатку/уточнення"
+        }
+      ],
+      "clarification_thread": []
+    },
+    {
+      "id": "Q-M2-SCOPE",
+      "title": "Скоуп M2 (Eval-шар) — план напишу після M3",
+      "context": "Твій порядок: спершу M3, потім M2. Тут — тільки рамка M2 на попереднє затвердження, детальний план буде окремим документом.",
+      "body_md": "1. check-escrow-coverage — детерміновано: кожен рядок eval-спеки має item у G3-деку (закриває «сесія сама вирішує, що показати людині»)\n2. check-run-valid — run.json валідується схемою в рантаймі (у verify-скіл)\n3. LM-judges: агенти judge / adversarial-reviewer / trajectory-auditor (maker≠checker; свіжий контекст; дешева модель за замовчуванням, сильна для T3-змін) + шаблони рубрик\n4. check-trajectory: детерміновано red-перед-green по evidence-файлах і комітах + вибірковий LM-аудит транскриптів\n5. design-fidelity: процедура порівняння скріншота з референсом (3 формати входу) через vision\n6. Інтеграція в скіли plan/verify; тег v0.5.0-m2",
+      "blocking": false,
+      "default": "Approve",
+      "impact": "рамка наступного майлстоуна",
+      "options": [
+        {
+          "label": "Approve",
+          "recommended": true
+        },
+        {
+          "label": "Request changes"
+        }
+      ],
+      "clarification_thread": []
+    }
+  ],
+  "submitted": true
+}

@@ -19,5 +19,8 @@ AZOV="${CLAUDE_PLUGIN_ROOT:-/Users/vladf/effortless_studio/azovsoft}"
 5. **G3 deck** (mode: review): item на кожну вимогу — context = метод + шлях evidence (+ скріншоти словами описуй чесно), options [Accept / Reject]; окремий item «загальний вердикт» [Ship / Не ship]. → **azovsoft:ask**.
 6. Reject-и → назад у P2 (нові таски-фікси) → повторний P3. Всі Accept + Ship → G3 PASS у run.json → `npx --prefix "$AZOV" openspec archive <change>` (deltas вливаються в поточну правдуспек).
 
+## Правило доказовості
+- Жодних заглушених виводів на кроках-твердженнях (L-004); кожен артефакт evidence/ згадується з шляхом.
+
 ## Вихід
 run.json завершений (G0,G1,G2,G3 — three-valued зі scope_n); зміна заархівована; evidence/ повний.

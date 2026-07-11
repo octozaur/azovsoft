@@ -29,6 +29,8 @@ border-radius:6px;background:var(--ink2);color:var(--paper);font:14px/1.4 var(--
 .opt.sel{border-color:var(--cyan);background:rgba(105,210,255,.1)}
 .free{width:100%;margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;
 background:#0a101f;color:var(--paper);font:13px/1.4 var(--ui)}
+.bodymd{white-space:pre-wrap;font:12px/1.6 var(--mono);color:var(--paper);background:#0a101f;
+border:1px solid var(--line);border-radius:6px;padding:12px 14px;max-height:320px;overflow:auto;margin-top:12px}
 .thread{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
 .msg{font:13px/1.55 var(--ui);padding:8px 12px;border-radius:6px;margin-bottom:8px;max-width:92%}
 .msg.human{background:rgba(255,180,84,.1);border:1px solid rgba(255,180,84,.3)}
@@ -72,6 +74,7 @@ function render(deck) {
       <h2>${esc(it.id)} · ${esc(it.title)}</h2>
       ${it.context ? `<p class="ctx">${esc(it.context)}</p>` : ""}
       ${it.impact ? `<p class="impact">впливає на: ${esc(it.impact)}</p>` : ""}
+      ${it.body_md ? `<pre class="bodymd">${esc(it.body_md)}</pre>` : ""}
       <div class="opts">${it.options.map((o) => `
         <button class="opt${o.recommended ? " rec" : ""}" data-item="${esc(it.id)}" data-label="${esc(o.label)}">
           ${esc(o.label)}${o.description ? `<small>${esc(o.description)}</small>` : ""}

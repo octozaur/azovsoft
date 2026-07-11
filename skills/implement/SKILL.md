@@ -19,6 +19,7 @@ AZOV="${CLAUDE_PLUGIN_ROOT:-/Users/vladf/effortless_studio/azovsoft}"
 - Кожен фейл/сюрприз по дорозі → чернетка lesson (`$AZOV/core/templates/lesson.md`) у `memory/lessons/` продукту зі status: draft. Не губи сигнал — класифікація в P4.
 - Заборонено: слабшати тести, чіпати gate-скрипти, комітити з червоним verify.
 - Blocking-неясність у вимозі? НЕ вгадуй — міні-deck через azovsoft:ask (mode questions, 1-2 items).
+- КОЖЕН крок, що декларується виконаним, мусить мати видимий вивід або перевірений артефакт; `>/dev/null` на кроках-твердженнях заборонений (L-004: «app pushed» виявився неправдою).
 
 ## Вихід
 Всі таски закомічені; evidence-файли red/green на кожен; run.json заповнений; verify зелений.

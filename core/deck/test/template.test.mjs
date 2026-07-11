@@ -20,3 +20,20 @@ test("GET / serves template with title and required UI hooks", async () => {
     assert.ok(html.includes(marker), `missing: ${marker}`);
   close();
 });
+
+test("template renders body_md blocks (lesson L-0002 upstream: constitution texts must be visible)", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "decktpl2-"));
+  writeFileSync(join(dir, "deck.json"), JSON.stringify({
+    deck_id: "d2", mode: "diff", title: "BodyMd",
+    items: [{ id: "Q-1", title: "q?", body_md: "ПОВНИЙ ТЕКСТ ДОКУМЕНТА", options: [{ label: "A" }] }]
+  }));
+  const { server, close } = createDeckServer(new DeckStore(dir));
+  try {
+    await new Promise((r) => server.listen(0, r));
+    const html = await (await fetch(`http://127.0.0.1:${server.address().port}/`)).text();
+    for (const marker of ["body_md", "bodymd"])
+      assert.ok(html.includes(marker), `missing template support marker: ${marker}`);
+  } finally {
+    close();
+  }
+});

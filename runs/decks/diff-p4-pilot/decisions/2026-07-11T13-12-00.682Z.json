@@ -1,0 +1,27 @@
+{
+  "deck_id": "diff-p4-pilot",
+  "mode": "diff",
+  "submitted_at": "2026-07-11T13:12:00.682Z",
+  "answers": [
+    {
+      "question_id": "Q-P4-BODYMD",
+      "choice": "Approve"
+    },
+    {
+      "question_id": "Q-P4-STACKMD",
+      "choice": "Approve"
+    },
+    {
+      "question_id": "Q-P4-SKILLRULES",
+      "choice": "Approve"
+    },
+    {
+      "question_id": "Q-M3-PLAN",
+      "choice": "Approve"
+    },
+    {
+      "question_id": "Q-M2-SCOPE",
+      "choice": "Approve"
+    }
+  ]
+}
