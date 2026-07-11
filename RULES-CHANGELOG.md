@@ -16,3 +16,4 @@
 | 2026-07-11 | check-run-valid | added | hard | vladf | M2: run.json audit trail must satisfy schema at runtime |
 | 2026-07-11 | check-escrow-coverage | added | hard | vladf | M2: every escrow row must reach the G3 deck |
 | 2026-07-11 | check-trajectory | added | hard | vladf | M2: red-before-green evidence per task (deterministic layer) |
+| 2026-07-11 | escrow+trajectory self-audit, judge artifact rule | tightened | hard | vladf | M2 whole-branch review I1, I3 |

@@ -1,6 +1,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
+try {
 const arg = (n) => { const i = process.argv.indexOf(n); return i > -1 ? process.argv[i + 1] : null; };
 let changeDir = arg("--change"), deckPath = arg("--deck");
 const dirMode = arg("--dir");
@@ -12,11 +13,19 @@ const md = readFileSync(evalPath, "utf8");
 const esc = md.split(/##\s*Acceptance escrow/i)[1];
 if (!esc) { console.error("NOT-EARNED: no escrow table"); process.exit(3); }
 const ids = [];
+const rawPattern = /(?:FR|NFR)-[A-Za-z0-9-]+/g;
+let rawCount = 0;
 for (const line of esc.split("\n")) {
-  const m = line.match(/^\|\s*((?:FR|NFR)-[A-Za-z0-9-]+)\s/);
-  if (m) { ids.push(m[1]); }
   if (/^##\s/.test(line)) break;
+  if (line.startsWith("|")) {
+    const raws = line.match(rawPattern) || [];
+    rawCount += raws.length;
+    const m = line.match(/^\|\s*((?:FR|NFR)-[A-Za-z0-9-]+)\s*(?=\||\s)/);
+    if (m) { ids.push(m[1]); }
+  }
 }
+const rawDistinct = [...new Set(esc.split("\n").filter(l => !(/^##\s/.test(l)) && l.startsWith("|")).flatMap(l => l.match(rawPattern) || []))];
+if (rawDistinct.length !== ids.length) { console.error(`FAIL: escrow self-audit mismatch (parsed ${ids.length} of ${rawDistinct.length})`); process.exit(2); }
 if (ids.length === 0) { console.error("NOT-EARNED: escrow table has no requirement rows"); process.exit(3); }
 let deck;
 try { deck = JSON.parse(readFileSync(deckPath, "utf8")); } catch { console.error("FAIL: deck malformed"); process.exit(2); }
@@ -28,3 +37,4 @@ for (const id of ids) {
 }
 console.log(`escrow rows: ${ids.length}, uncovered: ${bad}`);
 process.exit(bad ? 2 : 0);
+} catch (e) { console.error("FAIL: unexpected error: " + e.message); process.exit(2); }

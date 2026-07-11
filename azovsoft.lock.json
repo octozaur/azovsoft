@@ -1,14 +1,14 @@
 {
   "files": {
-    "core/checks/check-escrow-coverage.mjs": "1793d4089ac7f8bfa9c847db2ed495d99f963d069ea25ccd6ef95b4010ec317a",
+    "core/checks/check-escrow-coverage.mjs": "6bc550661efbfe2ae8d1d6aa2d5e754d71a0f104277a9f7ff4705b1bb74ce112",
     "core/checks/check-json-valid.mjs": "bd658ba300391092cceba9c54425d694c1d6bdafd41ab8c0ac3935f100247217",
     "core/checks/check-lessons-valid.mjs": "39701d7f00c12b1f6e5fd9beaa9b4be04f4730584cd6daaea3805df91d8360e0",
     "core/checks/check-lock.mjs": "c33d6af771b207ba828f7f8a80be8b5a3c113bd635841626566cf39aa11d7a18",
     "core/checks/check-loop-installed.mjs": "2c1c1cc466ac1dd78ebb3e3b80c5903c2c8d7c2a679952c666175417b8f7083c",
     "core/checks/check-registry.mjs": "ad1ab12010a2741a8461ff7bce44fc04ac57ce09a44fee860b8ad09297725716",
-    "core/checks/check-run-valid.mjs": "d750650a360dcef0f0acfac5c6fd18d3cc8ac545ea59840db767d3f8ad619c17",
+    "core/checks/check-run-valid.mjs": "241966fb5dd776df258adec65aa0b5f9e689c29933ef8cb37946fa075a4d3609",
     "core/checks/check-tests-wired.mjs": "97258835fb66590cbbbbafb8de991af4fea0974edfb26d1600beaa8e834e3e19",
-    "core/checks/check-trajectory.mjs": "084113ed6b7525d932f921eb22d508f88b3a30a7383b76e335e7a7b060cbaff0",
+    "core/checks/check-trajectory.mjs": "a9934a8d346e861f06ba352fd1edc440bcb8e81de021bf35c3ae4a1e7c4fadc9",
     "core/scripts/hashset.mjs": "898b6dddbb6eda7a7f2d72051d7e0bb95dff06acc023c9cb416835e5dc2a1be6",
     "core/scripts/lock.mjs": "266c4629e6f41f528e9a9bb5264c94211e867042649fc67e192ae76e64b8a584",
     "core/scripts/ops-dashboard.mjs": "1cce0d994afa2d4a231999a1366d80f9d988f26d92c8c3dbf9b566c405f6f122",

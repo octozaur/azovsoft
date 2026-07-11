@@ -20,6 +20,7 @@ AZOV="${CLAUDE_PLUGIN_ROOT:-/Users/vladf/effortless_studio/azovsoft}"
 6. Самоперевірка покриття: кожна вимога має рядок escrow; кожен таск веде до вимог. `npx --prefix "$AZOV" openspec validate` якщо доступно.
 7. **G2**: deck (mode: approval) — items = розділи плану (proposal / deltas / design / tasks / eval-spec), кожен з options [Approve / Request changes] + поле уточнень. → **azovsoft:ask**.
 8. Request changes → внеси правки → повторний G2 (новий deck_id -rev2). Approve всіх секцій → запиши G2 PASS у run.json.
+   Після Approve зафіксуй у run.json відбиток контракту: sha256 файлу eval-spec.md (shasum -a 256) у полі evidence запису G2 — P3 звіряє незмінність.
 
 ## Вихід
 Повний OpenSpec change + eval-spec.md, затверджені людиною; run.json з G2.

@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import Ajv from "ajv";
 
+try {
 const AZOV_ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const dirIdx = process.argv.indexOf("--dir");
 const root = dirIdx > -1 ? process.argv[dirIdx + 1] : ".";
@@ -23,3 +24,4 @@ for (const f of files) {
   if (!validate(doc)) { console.error(`FAIL ${f}: ${JSON.stringify(validate.errors)}`); bad++; }
 }
 process.exit(bad ? 2 : 0);
+} catch (e) { console.error("FAIL: unexpected error: " + e.message); process.exit(2); }
