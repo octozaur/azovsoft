@@ -13,3 +13,4 @@
 | 2026-07-11 | check-lessons-valid | added | hard | vladf | M3: lesson registries must satisfy schema (M-7) |
 | 2026-07-11 | check-registry | added | hard | vladf | M3: every check must declare its M-10 tier |
 | 2026-07-11 | lesson fixtures gate extended to upstreamed; registry under lock | tightened | hard | vladf | M3 whole-branch review I1, I5 |
+| 2026-07-11 | check-run-valid | added | hard | vladf | M2: run.json audit trail must satisfy schema at runtime |

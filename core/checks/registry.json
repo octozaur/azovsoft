@@ -40,5 +40,12 @@
     "description": "Every check-*.mjs script in core/checks/ has a registry entry with a declared M-10 tier.",
     "script": "core/checks/check-registry.mjs",
     "fixtures": "core/checks/fixtures/check-registry"
+  },
+  {
+    "name": "check-run-valid",
+    "tier": "hard",
+    "description": "Every runs/*/run.json in the target project satisfies the run schema.",
+    "script": "core/checks/check-run-valid.mjs",
+    "fixtures": "core/checks/fixtures/check-run-valid"
   }
 ]

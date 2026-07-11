@@ -5,6 +5,7 @@
     "core/checks/check-lock.mjs": "c33d6af771b207ba828f7f8a80be8b5a3c113bd635841626566cf39aa11d7a18",
     "core/checks/check-loop-installed.mjs": "2c1c1cc466ac1dd78ebb3e3b80c5903c2c8d7c2a679952c666175417b8f7083c",
     "core/checks/check-registry.mjs": "ad1ab12010a2741a8461ff7bce44fc04ac57ce09a44fee860b8ad09297725716",
+    "core/checks/check-run-valid.mjs": "d750650a360dcef0f0acfac5c6fd18d3cc8ac545ea59840db767d3f8ad619c17",
     "core/checks/check-tests-wired.mjs": "97258835fb66590cbbbbafb8de991af4fea0974edfb26d1600beaa8e834e3e19",
     "core/scripts/hashset.mjs": "898b6dddbb6eda7a7f2d72051d7e0bb95dff06acc023c9cb416835e5dc2a1be6",
     "core/scripts/lock.mjs": "266c4629e6f41f528e9a9bb5264c94211e867042649fc67e192ae76e64b8a584",
@@ -17,6 +18,6 @@
     "core/deck/template.html": "fe53294cb80ebf5a10e75fdd0eeed5ad33c20af7e94727ed4ba92bb663ddcf7c",
     "core/deck/watch-inbox.mjs": "3cb6569e87bd101f272ee8e46cf69ff59666f21f6d553b8f9cd21930f7902c8b",
     "package.json": "fce964baa6b6c52d45d3430a2f621c2459915ee13dc355a09ec21967872993c0",
-    "core/checks/registry.json": "80c07740caa32b617f5d9fb5387939958660205d919d66ac308a69a63c335b3e"
+    "core/checks/registry.json": "4cff22e7f02197730bb2a7212038880e507fbfd77caad948752a75a57058fdd6"
   }
 }
