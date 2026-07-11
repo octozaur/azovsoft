@@ -10,3 +10,4 @@
 | 2026-07-10 | lock coverage: core/deck runtime | extended | hard | vladf | M1a review: the human gate is honesty-critical surface |
 | 2026-07-10 | check-loop-installed (G0) | added | hard | vladf | M1b: deterministic core of gate G0 |
 | 2026-07-10 | check-tests-wired | added | hard | vladf | M1a review rec 6: silent-untested-file vector |
+| 2026-07-11 | check-lessons-valid | added | hard | vladf | M3: lesson registries must satisfy schema (M-7) |

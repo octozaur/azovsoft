@@ -1,6 +1,7 @@
 {
   "files": {
     "core/checks/check-json-valid.mjs": "bd658ba300391092cceba9c54425d694c1d6bdafd41ab8c0ac3935f100247217",
+    "core/checks/check-lessons-valid.mjs": "39701d7f00c12b1f6e5fd9beaa9b4be04f4730584cd6daaea3805df91d8360e0",
     "core/checks/check-lock.mjs": "c33d6af771b207ba828f7f8a80be8b5a3c113bd635841626566cf39aa11d7a18",
     "core/checks/check-loop-installed.mjs": "2c1c1cc466ac1dd78ebb3e3b80c5903c2c8d7c2a679952c666175417b8f7083c",
     "core/checks/check-tests-wired.mjs": "97258835fb66590cbbbbafb8de991af4fea0974edfb26d1600beaa8e834e3e19",
@@ -13,6 +14,6 @@
     "core/deck/store.mjs": "f279894b78ee2d6dce190489b3ab67c6f7837db7b17335ff56194d4b4a8ebfa5",
     "core/deck/template.html": "a7718e2a29ded3ba5eee5c64c99b003caecca1cb0e9e1ad0e94759e084537554",
     "core/deck/watch-inbox.mjs": "3cb6569e87bd101f272ee8e46cf69ff59666f21f6d553b8f9cd21930f7902c8b",
-    "package.json": "d273466ca066c12cdfbfeb8d1e38f2aa99191f47c8ef8f18e196f475fda1b48a"
+    "package.json": "3b0e1099811695fc710d2922f8fa4ffd02c30b18fc52359355514a10d62d27fd"
   }
 }

@@ -1,0 +1,9 @@
+[
+  {
+    "id": "L-0001", "date": "2026-07-10", "phase": "P0",
+    "symptom": "plugin manifest lacked metadata", "root_cause": "template omitted fields",
+    "class": "harness", "fix": "added author+description",
+    "prevention": { "type": "checklist", "ref": "claude plugin validate at P0" },
+    "status": "draft"
+  }
+]
