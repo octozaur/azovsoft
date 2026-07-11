@@ -47,6 +47,7 @@ border-color:var(--green);color:var(--green);background:var(--ink2);box-shadow:0
 place-items:center;text-align:center;color:var(--green);font:600 18px/1.8 var(--mono)}
 #overlay.on{display:grid}
 .corrbar{border:1.5px solid #c96d6d;border-left:5px solid #e07a7a;border-radius:8px;background:rgba(224,122,122,.08);padding:12px 16px;margin-bottom:18px;font:13px/1.6 var(--ui);color:var(--paper)} .corrbar b{color:#e07a7a;font:600 10px/1 var(--mono);letter-spacing:.2em;display:block;margin-bottom:6px} .corrfoot{margin-top:30px;display:flex;gap:8px;position:relative;z-index:10} .corrfoot textarea{flex:1;min-height:44px}
+.mddoc{border:1px solid var(--line2);border-radius:8px;background:#0d1526;margin-top:14px;overflow:hidden} .mdhead{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:rgba(29,44,79,.35);font:600 12px var(--mono);color:var(--cyan)} .mdbody{padding:14px 18px;font:14px/1.7 var(--ui);color:var(--paper)} .mdbody h1,.mdbody h2,.mdbody h3{color:#fff} .mdbody .mdcode{background:#0a101f;border:1px solid var(--line);border-radius:6px;padding:10px;font:12px/1.6 var(--mono);overflow:auto} .mdbody code{color:var(--cyan);background:rgba(105,210,255,.08);padding:1px 5px;border-radius:4px} .mdbody table{border-collapse:collapse;width:100%} .mdbody th,.mdbody td{border:1px solid var(--line);padding:6px 10px;font-size:13px} .mdbody blockquote{border-left:3px solid var(--amber);margin:8px 0;padding:4px 12px;color:var(--dim)} .mdbody mark{background:rgba(255,180,84,.25);color:inherit;border-bottom:1px dashed var(--amber)} .annpop{position:fixed;z-index:20;background:var(--ink2);border:1px solid var(--amber);border-radius:8px;padding:10px;display:none;box-shadow:0 10px 30px rgba(0,0,0,.5)} .annpop textarea{width:260px;min-height:60px} .annitem{border-left:3px solid var(--amber);padding:6px 10px;margin:6px 14px;font:12px/1.5 var(--ui);color:var(--dim)} .annitem b{color:var(--amber)}
 </style>
 </head>
 <body>
@@ -54,11 +55,102 @@ place-items:center;text-align:center;color:var(--green);font:600 18px/1.8 var(--
   <h1 id="title"></h1><p class="sub" id="context"></p><span class="mode" id="mode"></span>
   <div id="items"></div>
 </div>
+<div id="annpop" class="annpop">
+  <textarea id="anntext" class="free" placeholder="Коментар до виділення…"></textarea>
+  <div style="display:flex;gap:6px;margin-top:6px">
+    <button id="annsave" class="btn">Коментувати</button>
+    <button id="anncancel" class="btn">✕</button>
+  </div>
+</div>
 <div class="corrfoot"><textarea id="corrtext" class="free" placeholder="Correction — що не так?"></textarea><button id="corrsend" class="btn">🔥 Це не те</button></div>
 <button id="submit" class="btn">SUBMIT →</button>
 <div id="overlay"><div>✓ SUBMITTED<br><small style="color:var(--dim)">відповіді передані в сесію · сервер закривається · вкладку можна закрити</small></div></div>
 <script>
 /*MD_RENDERER*/
+
+// --- annotation helpers ---
+function findAndMark(mdbody, quote, prefix, suffix) {
+  if (!quote) return false;
+  const full = mdbody.textContent;
+  let idx = -1;
+  if (prefix) {
+    const candidate = full.indexOf(prefix);
+    if (candidate !== -1) {
+      const afterPrefix = candidate + prefix.length;
+      if (full.slice(afterPrefix, afterPrefix + quote.length) === quote) {
+        idx = afterPrefix;
+      }
+    }
+  }
+  if (idx === -1) {
+    idx = full.indexOf(quote);
+  }
+  if (idx === -1) return false;
+
+  // walk text nodes to find and wrap the match
+  const walker = document.createTreeWalker(mdbody, NodeFilter.SHOW_TEXT);
+  let offset = 0;
+  let startNode = null, startOff = 0, endNode = null, endOff = 0;
+  let node;
+  while ((node = walker.nextNode())) {
+    const len = node.nodeValue.length;
+    if (startNode === null && offset + len > idx) {
+      startNode = node;
+      startOff = idx - offset;
+    }
+    if (startNode !== null && endNode === null && offset + len >= idx + quote.length) {
+      endNode = node;
+      endOff = idx + quote.length - offset;
+    }
+    if (startNode && endNode) break;
+    offset += len;
+  }
+  if (!startNode || !endNode) return false;
+
+  try {
+    const range = document.createRange();
+    range.setStart(startNode, startOff);
+    range.setEnd(endNode, endOff);
+    const mark = document.createElement("mark");
+    mark.className = "annmark";
+    range.surroundContents(mark);
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+function applyAnnotations(itemEl, annotations) {
+  (annotations || []).forEach((ann) => {
+    const docEl = itemEl.querySelector(`.mddoc[data-doc="${CSS.escape(ann.document_id)}"]`);
+    if (!docEl) return;
+    const annlist = docEl.querySelector(".annlist");
+    const short = ann.quote.length > 60 ? ann.quote.slice(0, 60) + "…" : ann.quote;
+    const div = document.createElement("div");
+    div.className = "annitem";
+    div.innerHTML = `<b>«${esc(short)}»</b><br>${esc(ann.text)}`;
+    annlist.appendChild(div);
+    const mdbody = docEl.querySelector(".mdbody");
+    const located = findAndMark(mdbody, ann.quote, ann.prefix, ann.suffix);
+    if (!located) {
+      const badge = document.createElement("span");
+      badge.style.cssText = "font:600 9px var(--mono);color:var(--mute);margin-left:6px";
+      badge.textContent = "не локалізовано";
+      div.querySelector("b").appendChild(badge);
+    }
+  });
+}
+
+// --- selection / annotation popup ---
+let _annState = null; // { docEl, itemId, docId, quote, prefix, suffix }
+
+function hideAnnPop() {
+  const pop = document.getElementById("annpop");
+  pop.style.display = "none";
+  document.getElementById("anntext").value = "";
+  _annState = null;
+}
+
 const chosen = {}, notes = {}, customs = {};
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
@@ -78,6 +170,12 @@ function render(deck) {
       ${it.context ? `<p class="ctx">${esc(it.context)}</p>` : ""}
       ${it.impact ? `<p class="impact">впливає на: ${esc(it.impact)}</p>` : ""}
       ${it.body_md ? `<pre class="bodymd">${esc(it.body_md)}</pre>` : ""}
+      ${(it.md_documents || []).map((doc) => `
+      <div class="mddoc" data-doc="${esc(doc.id)}" data-item="${esc(it.id)}">
+        <div class="mdhead"><b>${esc(doc.title || doc.id)}</b><span class="tts-slot"></span></div>
+        <div class="mdbody">${renderMd(doc.content || "")}</div>
+        <div class="annlist"></div>
+      </div>`).join("")}
       <div class="opts">${it.options.map((o) => `
         <button class="opt${o.recommended ? " rec" : ""}" data-item="${esc(it.id)}" data-label="${esc(o.label)}">
           ${esc(o.label)}${o.description ? `<small>${esc(o.description)}</small>` : ""}
@@ -111,6 +209,78 @@ async function main() {
   render(deck);
   if (deck.open_corrections && deck.open_corrections.length > 0) renderCorrBar(deck.open_corrections);
   if (deck.submitted) document.getElementById("overlay").classList.add("on");
+
+  // apply existing annotations on load
+  for (const it of deck.items) {
+    if (!it.annotations || !it.annotations.length) continue;
+    const itemEl = document.getElementById("item-" + it.id);
+    if (itemEl) applyAnnotations(itemEl, it.annotations);
+  }
+
+  // selection → annotation popup
+  document.body.addEventListener("mouseup", (e) => {
+    const sel = window.getSelection();
+    if (!sel || sel.isCollapsed) { hideAnnPop(); return; }
+    const quote = sel.toString();
+    if (!quote.trim()) { hideAnnPop(); return; }
+    // check that selection is fully inside a .mdbody of a single .mddoc
+    const anchor = sel.anchorNode;
+    const focus = sel.focusNode;
+    const anchorMdbody = anchor && anchor.nodeType === 3 ? anchor.parentElement.closest(".mdbody") : anchor && anchor.closest && anchor.closest(".mdbody");
+    const focusMdbody = focus && focus.nodeType === 3 ? focus.parentElement.closest(".mdbody") : focus && focus.closest && focus.closest(".mdbody");
+    if (!anchorMdbody || !focusMdbody || anchorMdbody !== focusMdbody) { hideAnnPop(); return; }
+    const docEl = anchorMdbody.closest(".mddoc");
+    if (!docEl) { hideAnnPop(); return; }
+    const itemId = docEl.dataset.item;
+    const docId = docEl.dataset.doc;
+    // compute prefix/suffix from the panel's plain text
+    const plain = anchorMdbody.textContent;
+    const qIdx = plain.indexOf(quote);
+    const prefix = qIdx > 0 ? plain.slice(Math.max(0, qIdx - 30), qIdx) : "";
+    const suffix = qIdx !== -1 ? plain.slice(qIdx + quote.length, qIdx + quote.length + 30) : "";
+    _annState = { docEl, itemId, docId, quote, prefix, suffix };
+    const pop = document.getElementById("annpop");
+    // position near selection
+    const rect = sel.getRangeAt(0).getBoundingClientRect();
+    pop.style.top = (rect.bottom + window.scrollY + 6) + "px";
+    pop.style.left = Math.min(rect.left + window.scrollX, window.innerWidth - 300) + "px";
+    pop.style.display = "block";
+    document.getElementById("anntext").focus();
+  });
+
+  document.getElementById("anncancel").addEventListener("click", hideAnnPop);
+
+  document.getElementById("annsave").addEventListener("click", async () => {
+    if (!_annState) return;
+    const text = document.getElementById("anntext").value.trim();
+    if (!text) return;
+    const { docEl, itemId, docId, quote, prefix, suffix } = _annState;
+    hideAnnPop();
+    window.getSelection().removeAllRanges();
+    try {
+      const r = await fetch("/api/annotate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ item_id: itemId, annotation: { document_id: docId, quote, prefix, suffix, text } })
+      });
+      if (!r.ok) return;
+      const { entry } = await r.json();
+      const annlist = docEl.querySelector(".annlist");
+      const short = entry.quote.length > 60 ? entry.quote.slice(0, 60) + "…" : entry.quote;
+      const div = document.createElement("div");
+      div.className = "annitem";
+      div.innerHTML = `<b>«${esc(short)}»</b><br>${esc(entry.text)}`;
+      annlist.appendChild(div);
+      const mdbody = docEl.querySelector(".mdbody");
+      const located = findAndMark(mdbody, entry.quote, entry.prefix, entry.suffix);
+      if (!located) {
+        const badge = document.createElement("span");
+        badge.style.cssText = "font:600 9px var(--mono);color:var(--mute);margin-left:6px";
+        badge.textContent = "не локалізовано";
+        div.querySelector("b").appendChild(badge);
+      }
+    } catch (_) { /* never crash */ }
+  });
 
   document.body.addEventListener("click", async (e) => {
     const opt = e.target.closest(".opt");

@@ -37,3 +37,23 @@ test("template renders body_md blocks (lesson L-0002 upstream: constitution text
     close();
   }
 });
+
+test("template contains md_document panel markup and annotation UI markers", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "decktpl3-"));
+  writeFileSync(join(dir, "deck.json"), JSON.stringify({
+    deck_id: "d3", mode: "questions", title: "DocPanels",
+    items: [{
+      id: "Q-1", title: "q?", options: [{ label: "A" }],
+      md_documents: [{ id: "doc-1", title: "My Doc", content: "# Hello\nWorld" }]
+    }]
+  }));
+  const { server, close } = createDeckServer(new DeckStore(dir));
+  try {
+    await new Promise((r) => server.listen(0, r));
+    const html = await (await fetch(`http://127.0.0.1:${server.address().port}/`)).text();
+    for (const marker of ["mddoc", "annpop", "/api/annotate", "renderMd"])
+      assert.ok(html.includes(marker), `missing marker: ${marker}`);
+  } finally {
+    close();
+  }
+});
