@@ -53,6 +53,8 @@ test("template contains md_document panel markup and annotation UI markers", asy
     const html = await (await fetch(`http://127.0.0.1:${server.address().port}/`)).text();
     for (const marker of ["mddoc", "annpop", "/api/annotate", "renderMd"])
       assert.ok(html.includes(marker), `missing marker: ${marker}`);
+    // popup-guard regression pin: mouseup handler must early-return when inside #annpop
+    assert.ok(html.includes('closest("#annpop")'), "missing annpop click-through guard");
   } finally {
     close();
   }

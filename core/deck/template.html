@@ -125,7 +125,9 @@ function applyAnnotations(itemEl, annotations) {
     const docEl = itemEl.querySelector(`.mddoc[data-doc="${CSS.escape(ann.document_id)}"]`);
     if (!docEl) return;
     const annlist = docEl.querySelector(".annlist");
-    const short = ann.quote.length > 60 ? ann.quote.slice(0, 60) + "…" : ann.quote;
+    // Fix 4: guard against missing quote before computing short
+    const q = ann.quote || "";
+    const short = q.length > 60 ? q.slice(0, 60) + "…" : q;
     const div = document.createElement("div");
     div.className = "annitem";
     div.innerHTML = `<b>«${esc(short)}»</b><br>${esc(ann.text)}`;
@@ -219,6 +221,8 @@ async function main() {
 
   // selection → annotation popup
   document.body.addEventListener("mouseup", (e) => {
+    // Fix 1: don't close popup when clicking inside it
+    if (e.target.closest && e.target.closest("#annpop")) return;
     const sel = window.getSelection();
     if (!sel || sel.isCollapsed) { hideAnnPop(); return; }
     const quote = sel.toString();
@@ -233,17 +237,28 @@ async function main() {
     if (!docEl) { hideAnnPop(); return; }
     const itemId = docEl.dataset.item;
     const docId = docEl.dataset.doc;
-    // compute prefix/suffix from the panel's plain text
+    // Fix 3: compute selection's actual character offset via TreeWalker, not indexOf
+    const range = sel.getRangeAt(0);
+    let qIdx = -1;
+    try {
+      const walker = document.createTreeWalker(anchorMdbody, NodeFilter.SHOW_TEXT);
+      let offset = 0;
+      let node;
+      while ((node = walker.nextNode())) {
+        if (node === range.startContainer) { qIdx = offset + range.startOffset; break; }
+        offset += node.nodeValue.length;
+      }
+    } catch (_) { /* fall through to indexOf */ }
     const plain = anchorMdbody.textContent;
-    const qIdx = plain.indexOf(quote);
+    if (qIdx === -1) qIdx = plain.indexOf(quote);
     const prefix = qIdx > 0 ? plain.slice(Math.max(0, qIdx - 30), qIdx) : "";
     const suffix = qIdx !== -1 ? plain.slice(qIdx + quote.length, qIdx + quote.length + 30) : "";
     _annState = { docEl, itemId, docId, quote, prefix, suffix };
     const pop = document.getElementById("annpop");
-    // position near selection
+    // Fix 2: position:fixed — use viewport-relative coords, no scroll offsets; clamp horizontally
     const rect = sel.getRangeAt(0).getBoundingClientRect();
-    pop.style.top = (rect.bottom + window.scrollY + 6) + "px";
-    pop.style.left = Math.min(rect.left + window.scrollX, window.innerWidth - 300) + "px";
+    pop.style.top = (rect.bottom + 6) + "px";
+    pop.style.left = Math.min(rect.left, window.innerWidth - 340) + "px";
     pop.style.display = "block";
     document.getElementById("anntext").focus();
   });
