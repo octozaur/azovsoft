@@ -12,3 +12,4 @@
 | 2026-07-10 | check-tests-wired | added | hard | vladf | M1a review rec 6: silent-untested-file vector |
 | 2026-07-11 | check-lessons-valid | added | hard | vladf | M3: lesson registries must satisfy schema (M-7) |
 | 2026-07-11 | check-registry | added | hard | vladf | M3: every check must declare its M-10 tier |
+| 2026-07-11 | lesson fixtures gate extended to upstreamed; registry under lock | tightened | hard | vladf | M3 whole-branch review I1, I5 |

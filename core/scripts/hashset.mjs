@@ -20,5 +20,7 @@ export function computeHashes(root) {
   }
   const pkg = join(root, "package.json");
   if (existsSync(pkg)) files["package.json"] = sha(pkg);
+  const reg = join(root, "core/checks/registry.json");
+  if (existsSync(reg)) files["core/checks/registry.json"] = sha(reg);
   return files;
 }

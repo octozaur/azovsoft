@@ -183,7 +183,7 @@ const lessons = loadLessons(productDir);
 const decks = loadDecks(productDir);
 const corrections = loadCorrections(productDir);
 
-if (runs.length === 0 && lessons.length === 0 && decks.length === 0) {
+if (runs.length === 0 && lessons.length === 0 && decks.length === 0 && corrections.length === 0) {
   console.error("NOT-EARNED: nothing to render");
   process.exit(3);
 }
@@ -234,8 +234,10 @@ function statusBadge(status) {
 }
 
 function correctionStatusBadge(status) {
-  if (status === "open") return `<span class="badge amber">open</span>`;
-  if (status === "closed") return `<span class="badge green">closed</span>`;
+  if (status === "open") return `<span class="badge red">open</span>`;
+  if (status === "resolved") return `<span class="badge green">resolved</span>`;
+  if (status === "waived") return `<span class="badge amber">waived</span>`;
+  if (status === "invalid") return `<span class="badge gray">invalid</span>`;
   return `<span class="badge gray">${esc(status)}</span>`;
 }
 

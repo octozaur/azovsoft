@@ -122,8 +122,61 @@ test("addCorrection writes product-level corrections.jsonl and returns open entr
   assert.strictEqual(parsed.text, "some text");
   assert.strictEqual(parsed.status, "open");
   assert.ok(parsed.ts, "must have ts");
+  assert.strictEqual(parsed.deck_id, DECK.deck_id, "entry must include deck_id provenance");
   // returned entry must match
   assert.deepStrictEqual(entry, parsed);
+});
+
+test("addCorrection id continues after gap — max suffix + 1, not count", () => {
+  const tmp = mkdtempSync(join(tmpdir(), "corr-gap-"));
+  const deckDir = join(tmp, "runs", "decks", "x");
+  mkdirSync(deckDir, { recursive: true });
+  writeFileSync(join(deckDir, "deck.json"), JSON.stringify(DECK));
+  const corrPath = join(tmp, "runs", "corrections.jsonl");
+  // Pre-seed: one valid C-1 entry + one garbage line
+  appendFileSync(corrPath, JSON.stringify({ id: "C-1", text: "first", ts: "t", status: "open", deck_id: "d" }) + "\n");
+  appendFileSync(corrPath, "NOT_VALID_JSON\n");
+  const s = new DeckStore(deckDir);
+  const entry = s.addCorrection("second");
+  assert.strictEqual(entry.id, "C-2", "must continue after C-1 ignoring garbage line");
+});
+
+test("setDisposition marks resolved and openCorrections drops it", () => {
+  const tmp = mkdtempSync(join(tmpdir(), "corr-disp-"));
+  const deckDir = join(tmp, "runs", "decks", "x");
+  mkdirSync(deckDir, { recursive: true });
+  writeFileSync(join(deckDir, "deck.json"), JSON.stringify(DECK));
+  const s = new DeckStore(deckDir);
+  s.addCorrection("fix me");
+  const before = s.openCorrections();
+  assert.strictEqual(before.length, 1);
+  s.setDisposition("C-1", "resolved");
+  const after = s.openCorrections();
+  assert.strictEqual(after.length, 0, "resolved correction must not appear in openCorrections");
+  const corrPath = join(tmp, "runs", "corrections.jsonl");
+  const stored = JSON.parse(readFileSync(corrPath, "utf8").trim().split("\n")[0]);
+  assert.strictEqual(stored.status, "resolved");
+  assert.ok(stored.disposed_at, "must have disposed_at timestamp");
+});
+
+test("setDisposition throws on invalid status", () => {
+  const tmp = mkdtempSync(join(tmpdir(), "corr-inv-"));
+  const deckDir = join(tmp, "runs", "decks", "x");
+  mkdirSync(deckDir, { recursive: true });
+  writeFileSync(join(deckDir, "deck.json"), JSON.stringify(DECK));
+  const s = new DeckStore(deckDir);
+  s.addCorrection("test");
+  assert.throws(() => s.setDisposition("C-1", "closed"), /invalid disposition status/);
+});
+
+test("setDisposition throws on unknown id", () => {
+  const tmp = mkdtempSync(join(tmpdir(), "corr-unk-"));
+  const deckDir = join(tmp, "runs", "decks", "x");
+  mkdirSync(deckDir, { recursive: true });
+  writeFileSync(join(deckDir, "deck.json"), JSON.stringify(DECK));
+  const s = new DeckStore(deckDir);
+  s.addCorrection("test");
+  assert.throws(() => s.setDisposition("C-999", "resolved"), /unknown correction/);
 });
 
 test("openCorrections returns only open entries and skips bad lines", () => {

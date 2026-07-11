@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync, appendFileSync, existsSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, appendFileSync, renameSync, existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 
 export class DeckStore {
@@ -76,16 +76,44 @@ export class DeckStore {
     return p;
   }
   addCorrection(text) {
-    let count = 0;
+    let maxN = 0;
     if (existsSync(this.correctionsPath)) {
       for (const line of readFileSync(this.correctionsPath, "utf8").split("\n")) {
         if (!line.trim()) continue;
-        try { JSON.parse(line); count++; } catch { /* skip */ }
+        try {
+          const parsed = JSON.parse(line);
+          if (parsed && parsed.id) {
+            const m = String(parsed.id).match(/^C-(\d+)$/);
+            if (m) { const n = parseInt(m[1], 10); if (n > maxN) maxN = n; }
+          }
+        } catch { /* skip unparseable lines */ }
       }
     }
-    const entry = { id: `C-${count + 1}`, text, ts: new Date().toISOString(), status: "open" };
+    const entry = { id: `C-${maxN + 1}`, text, ts: new Date().toISOString(), status: "open", deck_id: this.deck.deck_id };
     appendFileSync(this.correctionsPath, JSON.stringify(entry) + "\n");
     return entry;
+  }
+  setDisposition(id, status) {
+    const allowed = ["resolved", "waived", "invalid"];
+    if (!allowed.includes(status)) throw new Error(`invalid disposition status: ${status}`);
+    if (!existsSync(this.correctionsPath)) throw new Error(`unknown correction: ${id}`);
+    const lines = readFileSync(this.correctionsPath, "utf8").split("\n");
+    let found = false;
+    const updated = lines.map((line) => {
+      if (!line.trim()) return line;
+      try {
+        const parsed = JSON.parse(line);
+        if (parsed && parsed.id === id) {
+          found = true;
+          return JSON.stringify({ ...parsed, status, disposed_at: new Date().toISOString() });
+        }
+      } catch { /* preserve unparseable lines as-is */ }
+      return line;
+    });
+    if (!found) throw new Error(`unknown correction: ${id}`);
+    const tmp = this.correctionsPath + ".tmp";
+    writeFileSync(tmp, updated.join("\n"), "utf8");
+    renameSync(tmp, this.correctionsPath);
   }
   openCorrections() {
     if (!existsSync(this.correctionsPath)) return [];

@@ -25,6 +25,6 @@
     },
     "status": { "enum": ["draft", "proven", "upstreamed"] }
   },
-  "if": { "properties": { "status": { "const": "proven" } } },
+  "if": { "properties": { "status": { "enum": ["proven", "upstreamed"] } } },
   "then": { "required": ["id", "date", "phase", "symptom", "root_cause", "class", "fix", "prevention", "status", "fixtures"] }
 }

@@ -4,18 +4,19 @@
     "core/checks/check-lessons-valid.mjs": "39701d7f00c12b1f6e5fd9beaa9b4be04f4730584cd6daaea3805df91d8360e0",
     "core/checks/check-lock.mjs": "c33d6af771b207ba828f7f8a80be8b5a3c113bd635841626566cf39aa11d7a18",
     "core/checks/check-loop-installed.mjs": "2c1c1cc466ac1dd78ebb3e3b80c5903c2c8d7c2a679952c666175417b8f7083c",
-    "core/checks/check-registry.mjs": "5d40e0bd3f553e766633e2a319b8ede2c580068b3512bbcf8bd1aedfc4b48fcc",
+    "core/checks/check-registry.mjs": "ad1ab12010a2741a8461ff7bce44fc04ac57ce09a44fee860b8ad09297725716",
     "core/checks/check-tests-wired.mjs": "97258835fb66590cbbbbafb8de991af4fea0974edfb26d1600beaa8e834e3e19",
-    "core/scripts/hashset.mjs": "95f95b24989ff1d0f871515b2e8a906fa701e5a380da1efd136755fa16ffaa7d",
+    "core/scripts/hashset.mjs": "898b6dddbb6eda7a7f2d72051d7e0bb95dff06acc023c9cb416835e5dc2a1be6",
     "core/scripts/lock.mjs": "266c4629e6f41f528e9a9bb5264c94211e867042649fc67e192ae76e64b8a584",
-    "core/scripts/ops-dashboard.mjs": "84fb4f8a8b5948204d6e5808efa3ad426a2155390a1b0ab10cda97d330916db2",
+    "core/scripts/ops-dashboard.mjs": "1cce0d994afa2d4a231999a1366d80f9d988f26d92c8c3dbf9b566c405f6f122",
     "core/scripts/run-fixtures.mjs": "c41d18ba3dc9ffdc1cbb840cdb95659d5e5c98a86b96ef68491aeeb3eb777715",
     "core/scripts/validate-schemas.mjs": "57c1ce2c2d344abca279c7ce4265e728f9447c18135a3b046574e0e80d215b0a",
     "core/deck/deck.mjs": "33095e8b427c6809a84ea462e055d860b4e5131bf4de18c78a242a71f7362fce",
     "core/deck/server.mjs": "17f63db1be1442c5b72d0732bdea86be371b393f35d34c77764f65411db741c8",
-    "core/deck/store.mjs": "5fd47d0ef521ffb816a9f1e43209a03a7c9f0ae6bbcb208db1b3dad16ccf890f",
-    "core/deck/template.html": "e19d6f7adb0f6ef95438de17d0dce3467982f81978acd8e70945bdb3c1fcc182",
+    "core/deck/store.mjs": "25903451d89863ef388d44f0b91bf89bffd6cea5c5621eec596b7e3e34d8681d",
+    "core/deck/template.html": "fe53294cb80ebf5a10e75fdd0eeed5ad33c20af7e94727ed4ba92bb663ddcf7c",
     "core/deck/watch-inbox.mjs": "3cb6569e87bd101f272ee8e46cf69ff59666f21f6d553b8f9cd21930f7902c8b",
-    "package.json": "fce964baa6b6c52d45d3430a2f621c2459915ee13dc355a09ec21967872993c0"
+    "package.json": "fce964baa6b6c52d45d3430a2f621c2459915ee13dc355a09ec21967872993c0",
+    "core/checks/registry.json": "80c07740caa32b617f5d9fb5387939958660205d919d66ac308a69a63c335b3e"
   }
 }

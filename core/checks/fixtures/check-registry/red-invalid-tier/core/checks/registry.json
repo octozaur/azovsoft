@@ -1,0 +1,9 @@
+[
+  {
+    "name": "check-a",
+    "tier": "blocking",
+    "description": "Fixture stub with schema-invalid tier value.",
+    "script": "core/checks/check-a.mjs",
+    "fixtures": "core/checks/fixtures/check-a"
+  }
+]
