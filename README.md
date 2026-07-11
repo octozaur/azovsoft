@@ -27,6 +27,12 @@ Skills (invoke in a product repo with the plugin installed):
 - `azovsoft:ask` — the deck gate driver used by all of the above
 Stack packs: `stacks/garmin/` (verify.sh + acceptance vocabulary). Product marker: `.azovsoft.json`.
 
+## Flywheel (M3)
+- `azovsoft:learn` — P4: classify lesson drafts, executable preventions, upstream via diff-deck, M-10 promotions.
+- Corrections: the deck footer's «Це не те» button writes runs/corrections.jsonl; open corrections banner every deck; disposition items mandatory on the next deck.
+- Registries: core/checks/registry.json (every check declares its M-10 tier) + lessons/index.json validated by check-lessons-valid.
+- Ops dashboard: `node core/scripts/ops-dashboard.mjs --product <dir>` → runs/ops.html (gates, lessons, decks, corrections).
+
 ## Install into Claude Code (local)
 In any Claude Code session:
 1. `/plugin marketplace add /Users/vladf/effortless_studio/azovsoft`
