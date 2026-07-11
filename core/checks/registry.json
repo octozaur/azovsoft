@@ -47,5 +47,12 @@
     "description": "Every runs/*/run.json in the target project satisfies the run schema.",
     "script": "core/checks/check-run-valid.mjs",
     "fixtures": "core/checks/fixtures/check-run-valid"
+  },
+  {
+    "name": "check-escrow-coverage",
+    "tier": "hard",
+    "description": "Every requirement in the acceptance escrow table appears in at least one deck item's impact, context, or title.",
+    "script": "core/checks/check-escrow-coverage.mjs",
+    "fixtures": "core/checks/fixtures/check-escrow-coverage"
   }
 ]

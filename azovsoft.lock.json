@@ -1,5 +1,6 @@
 {
   "files": {
+    "core/checks/check-escrow-coverage.mjs": "9d9e28b76313886d4416d34276bc3e9b6668774c148faad3ecb8fe26a978f854",
     "core/checks/check-json-valid.mjs": "bd658ba300391092cceba9c54425d694c1d6bdafd41ab8c0ac3935f100247217",
     "core/checks/check-lessons-valid.mjs": "39701d7f00c12b1f6e5fd9beaa9b4be04f4730584cd6daaea3805df91d8360e0",
     "core/checks/check-lock.mjs": "c33d6af771b207ba828f7f8a80be8b5a3c113bd635841626566cf39aa11d7a18",
@@ -18,6 +19,6 @@
     "core/deck/template.html": "fe53294cb80ebf5a10e75fdd0eeed5ad33c20af7e94727ed4ba92bb663ddcf7c",
     "core/deck/watch-inbox.mjs": "3cb6569e87bd101f272ee8e46cf69ff59666f21f6d553b8f9cd21930f7902c8b",
     "package.json": "fce964baa6b6c52d45d3430a2f621c2459915ee13dc355a09ec21967872993c0",
-    "core/checks/registry.json": "4cff22e7f02197730bb2a7212038880e507fbfd77caad948752a75a57058fdd6"
+    "core/checks/registry.json": "bb02f2cc50a1743b57e159afdedbcfe10434ea512e6f53cfed9092e599276319"
   }
 }

@@ -1,0 +1,16 @@
+{
+  "items": [
+    {
+      "id": "item-1",
+      "title": "First item",
+      "context": "Context for FR-1",
+      "impact": "Addresses FR-1 and NFR-1 requirements"
+    },
+    {
+      "id": "item-2",
+      "title": "Second item",
+      "context": "More context",
+      "impact": "FR-1"
+    }
+  ]
+}
