@@ -1,0 +1,10 @@
+{
+  "items": [
+    {
+      "id": "item-1",
+      "title": "First item",
+      "context": "Context for FR-10",
+      "impact": "Addresses FR-10 only"
+    }
+  ]
+}

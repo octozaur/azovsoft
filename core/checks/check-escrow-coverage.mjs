@@ -21,9 +21,10 @@ if (ids.length === 0) { console.error("NOT-EARNED: escrow table has no requireme
 let deck;
 try { deck = JSON.parse(readFileSync(deckPath, "utf8")); } catch { console.error("FAIL: deck malformed"); process.exit(2); }
 const hay = (deck.items || []).map((i) => `${i.id} ${i.title} ${i.context || ""} ${i.impact || ""}`).join("\n");
+const covered = (id) => new RegExp("\\b" + id.replace(/[-]/g, "\\-") + "\\b").test(hay);
 let bad = 0;
 for (const id of ids) {
-  if (!hay.includes(id)) { console.error(`FAIL uncovered in deck: ${id}`); bad++; }
+  if (!covered(id)) { console.error(`FAIL uncovered in deck: ${id}`); bad++; }
 }
 console.log(`escrow rows: ${ids.length}, uncovered: ${bad}`);
 process.exit(bad ? 2 : 0);

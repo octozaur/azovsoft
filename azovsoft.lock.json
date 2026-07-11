@@ -1,6 +1,6 @@
 {
   "files": {
-    "core/checks/check-escrow-coverage.mjs": "9d9e28b76313886d4416d34276bc3e9b6668774c148faad3ecb8fe26a978f854",
+    "core/checks/check-escrow-coverage.mjs": "1793d4089ac7f8bfa9c847db2ed495d99f963d069ea25ccd6ef95b4010ec317a",
     "core/checks/check-json-valid.mjs": "bd658ba300391092cceba9c54425d694c1d6bdafd41ab8c0ac3935f100247217",
     "core/checks/check-lessons-valid.mjs": "39701d7f00c12b1f6e5fd9beaa9b4be04f4730584cd6daaea3805df91d8360e0",
     "core/checks/check-lock.mjs": "c33d6af771b207ba828f7f8a80be8b5a3c113bd635841626566cf39aa11d7a18",
