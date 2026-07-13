@@ -16,11 +16,12 @@
     "core/scripts/validate-schemas.mjs": "57c1ce2c2d344abca279c7ce4265e728f9447c18135a3b046574e0e80d215b0a",
     "core/deck/deck.mjs": "33095e8b427c6809a84ea462e055d860b4e5131bf4de18c78a242a71f7362fce",
     "core/deck/md.mjs": "4216361f7d457a401cdb2b0a257ab118599b0d48629ad01f1a7e751d006fb691",
-    "core/deck/server.mjs": "66d3a23e1e456ff63be76accd0a778b1cdf0446b1344405fefb5f5e8ddaced86",
+    "core/deck/server.mjs": "321cc7f207e6b63a0c14c0019335bafe5f1d49abb97ab1820542bb84bf419d82",
     "core/deck/store.mjs": "d2010db8a8a39a9003172eba45528b1986c28d4bdad5746db650f46b95dddce9",
-    "core/deck/template.html": "7176f37a483116352aae21cf5244e55a232d38505b9c1180cd7b66b486d2023d",
+    "core/deck/template.html": "bc12653af93be6c3eb5a457da8f024dccf77087cabbaaaa024e01877b3291df8",
+    "core/deck/tts-lang.mjs": "742003f1c0de995772242fda11e9145d033eae219b3dd7eff58c6333f6587297",
     "core/deck/watch-inbox.mjs": "3cb6569e87bd101f272ee8e46cf69ff59666f21f6d553b8f9cd21930f7902c8b",
-    "package.json": "91c8370cac847fb8d08109f263cb4bb34c4e2a57a8bc94a39b10ba78afcbdede",
+    "package.json": "83b638bc22ca3228acf2edc823572c19e2a0dc87fd14ecbaa9888d2951ca9cc3",
     "core/checks/registry.json": "0e41e57e8d03e7c333692dbd0396c1413d5b6209ec40a678d0bf7b02eb3206be"
   }
 }

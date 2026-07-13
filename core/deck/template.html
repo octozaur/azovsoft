@@ -67,6 +67,7 @@ place-items:center;text-align:center;color:var(--green);font:600 18px/1.8 var(--
 <button id="submit" class="btn">SUBMIT →</button>
 <div id="overlay"><div>✓ SUBMITTED<br><small style="color:var(--dim)">відповіді передані в сесію · сервер закривається · вкладку можна закрити</small></div></div>
 <script>
+/*TTS_LANG*/
 /*MD_RENDERER*/
 
 // --- annotation helpers ---
@@ -424,15 +425,26 @@ function _ttsPopulateVoices(sel) {
   const ordered = [...uk, ...en, ...rest];
   const prev = sel.value;
   sel.innerHTML = "";
+  // Авто option — always first
+  const autoOpt = document.createElement("option");
+  autoOpt.value = "auto";
+  autoOpt.textContent = "Авто (за мовою тексту)";
+  sel.appendChild(autoOpt);
   ordered.forEach((v) => {
     const opt = document.createElement("option");
     opt.value = v.name;
     opt.textContent = v.name;
     sel.appendChild(opt);
   });
-  // restore saved voice or previously selected
+  // restore saved voice or previously selected; default to "auto" when nothing stored or stored is "auto"
   const savedVoice = prefs.voice || prev;
-  if (savedVoice && [...sel.options].some((o) => o.value === savedVoice)) sel.value = savedVoice;
+  if (!savedVoice || savedVoice === "auto") {
+    sel.value = "auto";
+  } else if ([...sel.options].some((o) => o.value === savedVoice)) {
+    sel.value = savedVoice;
+  } else {
+    sel.value = "auto";
+  }
 }
 
 function _ttsBuildQueue(mdbody) {
@@ -484,11 +496,28 @@ function _ttsSpeak(slotEl, mdbody, queue, idx, rateSel, voiceSel) {
   const rate = parseFloat(rateSel.value) || 1;
   const voiceName = voiceSel.value;
   const voices = speechSynthesis.getVoices();
-  const voice = voices.find((v) => v.name === voiceName) || null;
 
   const utt = new SpeechSynthesisUtterance(block.text);
   utt.rate = rate;
-  if (voice) utt.voice = voice;
+  if (voiceName === "auto") {
+    const lang = detectLang(block.text);
+    if (lang) {
+      const prefix = lang === "uk" ? "uk" : "en";
+      const bcp47 = lang === "uk" ? "uk-UA" : "en-US";
+      // prefer uk-UA specifically, otherwise any uk/en voice
+      const voice = voices.find((x) => x.lang && x.lang.toLowerCase() === (lang === "uk" ? "uk-ua" : "en-us")) ||
+                    voices.find((x) => x.lang && x.lang.toLowerCase().startsWith(prefix));
+      if (voice) {
+        utt.voice = voice;
+        utt.lang = voice.lang;
+      } else {
+        utt.lang = bcp47;
+      }
+    }
+  } else {
+    const voice = voices.find((v) => v.name === voiceName) || null;
+    if (voice) utt.voice = voice;
+  }
   _ttsUtterance = utt; // keep live reference
 
   _ttsActive = { slot: slotEl, queue, idx, rateSel, voiceSel, paused: false };

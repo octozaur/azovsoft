@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const TEMPLATE = fileURLToPath(new URL("./template.html", import.meta.url));
 const MD_MJS = fileURLToPath(new URL("./md.mjs", import.meta.url));
+const TTS_LANG_MJS = fileURLToPath(new URL("./tts-lang.mjs", import.meta.url));
 
 function body(req) {
   return new Promise((res, rej) => {
@@ -30,10 +31,14 @@ export function createDeckServer(store, { onSubmitted = () => {}, pollMs = 300 }
         const mdSource = existsSync(MD_MJS)
           ? readFileSync(MD_MJS, "utf8").split("\n").filter((l) => !l.startsWith("export {")).join("\n")
           : "";
+        const ttsLangSource = existsSync(TTS_LANG_MJS)
+          ? readFileSync(TTS_LANG_MJS, "utf8").split("\n").filter((l) => !l.startsWith("export {")).join("\n")
+          : "";
         const html = existsSync(TEMPLATE)
           ? readFileSync(TEMPLATE, "utf8")
               .replace("<!--DECK_TITLE-->", store.state().title)
               .replace("/*MD_RENDERER*/", mdSource)
+              .replace("/*TTS_LANG*/", ttsLangSource)
           : "<h1>template.html missing</h1>";
         return res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }).end(html);
       }
