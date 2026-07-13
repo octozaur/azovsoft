@@ -21,7 +21,7 @@
     "core/deck/template.html": "bc12653af93be6c3eb5a457da8f024dccf77087cabbaaaa024e01877b3291df8",
     "core/deck/tts-lang.mjs": "742003f1c0de995772242fda11e9145d033eae219b3dd7eff58c6333f6587297",
     "core/deck/watch-inbox.mjs": "3cb6569e87bd101f272ee8e46cf69ff59666f21f6d553b8f9cd21930f7902c8b",
-    "package.json": "83b638bc22ca3228acf2edc823572c19e2a0dc87fd14ecbaa9888d2951ca9cc3",
+    "package.json": "4bbaff71c449771aad691e399e85e59319a8d0d1a7e9e6587b12e3c81dcb8875",
     "core/checks/registry.json": "0e41e57e8d03e7c333692dbd0396c1413d5b6209ec40a678d0bf7b02eb3206be"
   }
 }
