@@ -1,3 +1,5 @@
 node_modules/
 .DS_Store
 tmp/
+.superpowers/
+runs/decks/*/inbox.jsonl
