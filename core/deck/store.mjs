@@ -60,10 +60,10 @@ export class DeckStore {
   }
   removeAnnotation(itemId, annotationId) {
     const item = this.#item(itemId);
-    const list = item.annotations || [];
-    const idx = list.findIndex((a) => a.id === annotationId);
+    item.annotations ||= [];
+    const idx = item.annotations.findIndex((a) => a.id === annotationId);
     if (idx === -1) throw new Error(`unknown annotation on item ${itemId}: ${annotationId}`);
-    const [removed] = list.splice(idx, 1);
+    const [removed] = item.annotations.splice(idx, 1);
     this.#persist();
     this.journal("annotation-removed");
     return removed;

@@ -60,6 +60,49 @@ test("template contains md_document panel markup and annotation UI markers", asy
   }
 });
 
+test("template pins per-annotation mark tagging: findAndMark accepts annId and tags each mark with data-ann-id", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "decktpl5-"));
+  writeFileSync(join(dir, "deck.json"), JSON.stringify({
+    deck_id: "d5", mode: "questions", title: "MarkTag",
+    items: [{
+      id: "Q-1", title: "q?", options: [{ label: "A" }],
+      md_documents: [{ id: "doc-1", title: "Doc", content: "# Hello\nWorld" }]
+    }]
+  }));
+  const { server, close } = createDeckServer(new DeckStore(dir));
+  try {
+    await new Promise((r) => server.listen(0, r));
+    const html = await (await fetch(`http://127.0.0.1:${server.address().port}/`)).text();
+    // findAndMark must accept annId as 5th param and tag the created mark
+    assert.ok(
+      html.includes("findAndMark(mdbody") && html.includes("annId"),
+      "findAndMark must accept an annId parameter"
+    );
+    // The function must set dataset.annId (=> data-ann-id attribute) on the created mark
+    assert.ok(
+      html.includes("mark.dataset.annId = annId") || html.includes("mark.dataset.annId=annId"),
+      "findAndMark must tag created mark with dataset.annId"
+    );
+    // The apply path must pass ann.id to findAndMark
+    assert.ok(
+      html.includes("findAndMark(mdbody, ann.quote, ann.prefix, ann.suffix, ann.id"),
+      "applyAnnotations must pass ann.id to findAndMark"
+    );
+    // The save path must pass entry.id to findAndMark
+    assert.ok(
+      html.includes("findAndMark(mdbody, entry.quote, entry.prefix, entry.suffix, entry.id"),
+      "annsave handler must pass entry.id to findAndMark"
+    );
+    // The delete handler must only unwrap marks matching the annotation id (not all annmarks)
+    assert.ok(
+      html.includes("data-ann-id"),
+      "delete handler must select marks by data-ann-id attribute"
+    );
+  } finally {
+    close();
+  }
+});
+
 test("template contains TTS voice playback markers", async () => {
   const dir = mkdtempSync(join(tmpdir(), "decktpl4-"));
   writeFileSync(join(dir, "deck.json"), JSON.stringify({

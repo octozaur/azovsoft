@@ -70,7 +70,7 @@ place-items:center;text-align:center;color:var(--green);font:600 18px/1.8 var(--
 /*MD_RENDERER*/
 
 // --- annotation helpers ---
-function findAndMark(mdbody, quote, prefix, suffix) {
+function findAndMark(mdbody, quote, prefix, suffix, annId) {
   if (!quote) return false;
   const full = mdbody.textContent;
   let idx = -1;
@@ -114,6 +114,7 @@ function findAndMark(mdbody, quote, prefix, suffix) {
     range.setEnd(endNode, endOff);
     const mark = document.createElement("mark");
     mark.className = "annmark";
+    if (annId) mark.dataset.annId = annId;
     range.surroundContents(mark);
     return true;
   } catch (_) {
@@ -145,7 +146,7 @@ function applyAnnotations(itemEl, annotations) {
     div.appendChild(document.createTextNode(ann.text));
     annlist.appendChild(div);
     const mdbody = docEl.querySelector(".mdbody");
-    const located = findAndMark(mdbody, ann.quote, ann.prefix, ann.suffix);
+    const located = findAndMark(mdbody, ann.quote, ann.prefix, ann.suffix, ann.id);
     if (!located) {
       const badge = document.createElement("span");
       badge.style.cssText = "font:600 9px var(--mono);color:var(--mute);margin-left:6px";
@@ -310,7 +311,7 @@ async function main() {
       div.appendChild(document.createTextNode(entry.text));
       annlist.appendChild(div);
       const mdbody = docEl.querySelector(".mdbody");
-      const located = findAndMark(mdbody, entry.quote, entry.prefix, entry.suffix);
+      const located = findAndMark(mdbody, entry.quote, entry.prefix, entry.suffix, entry.id);
       if (!located) {
         const badge = document.createElement("span");
         badge.style.cssText = "font:600 9px var(--mono);color:var(--mute);margin-left:6px";
@@ -335,12 +336,12 @@ async function main() {
           body: JSON.stringify({ item_id: itemId2, annotation_id: annId })
         });
         if (!r.ok) return;
-        // unwrap any <mark class="annmark"> that belongs to this annotation
+        // unwrap only the <mark class="annmark"> elements that belong to this annotation
         const mddoc = annitem.closest(".mddoc");
         if (mddoc) {
           const mdbody = mddoc.querySelector(".mdbody");
           if (mdbody) {
-            mdbody.querySelectorAll("mark.annmark").forEach((mark) => {
+            mdbody.querySelectorAll(`mark.annmark[data-ann-id="${CSS.escape(annId)}"]`).forEach((mark) => {
               mark.replaceWith(...mark.childNodes);
             });
           }

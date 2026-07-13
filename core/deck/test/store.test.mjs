@@ -227,6 +227,27 @@ test("addAnnotation throws when document_id is not in item md_documents", () => 
   );
 });
 
+test("removeAnnotation with two annotations only removes the targeted one (assign-back guard)", () => {
+  const deckWithDocs = {
+    deck_id: "deck-test", mode: "questions", title: "t",
+    items: [{ id: "Q-1", title: "q?", options: [{ label: "A" }], clarification_thread: [],
+              md_documents: [{ id: "doc-real" }] }]
+  };
+  const tmpDir = mkdtempSync(join(tmpdir(), "deck-rem2-"));
+  writeFileSync(join(tmpDir, "deck.json"), JSON.stringify(deckWithDocs));
+  const s = new DeckStore(tmpDir);
+  const a1 = s.addAnnotation("Q-1", { document_id: "doc-real", quote: "first quote", text: "note1" });
+  const a2 = s.addAnnotation("Q-1", { document_id: "doc-real", quote: "second quote", text: "note2" });
+  s.removeAnnotation("Q-1", a1.id);
+  const item = s.state().items.find((i) => i.id === "Q-1");
+  assert.strictEqual((item.annotations || []).some((a) => a.id === a1.id), false, "removed annotation must be gone");
+  assert.strictEqual((item.annotations || []).some((a) => a.id === a2.id), true, "other annotation must still be present");
+  // Also verify persistence: reload from disk
+  const s2 = new DeckStore(tmpDir);
+  const item2 = s2.state().items.find((i) => i.id === "Q-1");
+  assert.strictEqual((item2.annotations || []).some((a) => a.id === a2.id), true, "surviving annotation must be persisted");
+});
+
 test("addAnnotation throws when item has no md_documents (old-style deck)", () => {
   // DECK from beforeEach has items with no md_documents field at all
   const s = new DeckStore(dir);
