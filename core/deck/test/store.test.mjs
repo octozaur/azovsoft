@@ -179,6 +179,39 @@ test("setDisposition throws on unknown id", () => {
   assert.throws(() => s.setDisposition("C-999", "resolved"), /unknown correction/);
 });
 
+test("removeAnnotation deletes by id and returns it", () => {
+  const deckWithDocs = {
+    deck_id: "deck-test", mode: "questions", title: "t",
+    items: [{ id: "Q-1", title: "q?", options: [{ label: "A" }], clarification_thread: [],
+              md_documents: [{ id: "doc-real" }] }]
+  };
+  const tmpDir = mkdtempSync(join(tmpdir(), "deck-remdoc-"));
+  writeFileSync(join(tmpDir, "deck.json"), JSON.stringify(deckWithDocs));
+  const s = new DeckStore(tmpDir);
+  const added = s.addAnnotation("Q-1", { document_id: "doc-real", quote: "x", text: "c" });
+  const removed = s.removeAnnotation("Q-1", added.id);
+  assert.equal(removed.id, added.id);
+  const item = s.state().items.find((i) => i.id === "Q-1");
+  assert.equal((item.annotations || []).some((a) => a.id === added.id), false);
+});
+
+test("removeAnnotation throws on unknown annotation id", () => {
+  const deckWithDocs = {
+    deck_id: "deck-test", mode: "questions", title: "t",
+    items: [{ id: "Q-1", title: "q?", options: [{ label: "A" }], clarification_thread: [],
+              md_documents: [{ id: "doc-real" }] }]
+  };
+  const tmpDir = mkdtempSync(join(tmpdir(), "deck-remunk-"));
+  writeFileSync(join(tmpDir, "deck.json"), JSON.stringify(deckWithDocs));
+  const s = new DeckStore(tmpDir);
+  assert.throws(() => s.removeAnnotation("Q-1", "A-999"), /annotation/i);
+});
+
+test("removeAnnotation throws on unknown item", () => {
+  const s = new DeckStore(dir);
+  assert.throws(() => s.removeAnnotation("NOPE", "A-1"), /item/i);
+});
+
 test("addAnnotation throws when document_id is not in item md_documents", () => {
   const deckWithDocs = {
     deck_id: "deck-test", mode: "questions", title: "t",

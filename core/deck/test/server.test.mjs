@@ -131,6 +131,56 @@ test("POST /api/annotate after submit → 409", async () => {
   }
 });
 
+test("POST /api/annotate/delete removes an annotation", async () => {
+  const { close, port } = await boot();
+  try {
+    const add = await fetch(`http://127.0.0.1:${port}/api/annotate`, {
+      method: "POST",
+      body: JSON.stringify({ item_id: "Q-1", annotation: { document_id: "doc-1", quote: "x", text: "c" } })
+    });
+    const addBody = await add.json();
+    const del = await fetch(`http://127.0.0.1:${port}/api/annotate/delete`, {
+      method: "POST",
+      body: JSON.stringify({ item_id: "Q-1", annotation_id: addBody.entry.id })
+    });
+    assert.strictEqual(del.status, 200);
+    const delBody = await del.json();
+    assert.strictEqual(delBody.ok, true);
+  } finally {
+    close();
+  }
+});
+
+test("POST /api/annotate/delete unknown id → 400", async () => {
+  const { close, port } = await boot();
+  try {
+    const del = await fetch(`http://127.0.0.1:${port}/api/annotate/delete`, {
+      method: "POST",
+      body: JSON.stringify({ item_id: "Q-1", annotation_id: "A-999" })
+    });
+    assert.strictEqual(del.status, 400);
+  } finally {
+    close();
+  }
+});
+
+test("POST /api/annotate/delete after submit → 409", async () => {
+  const { close, port } = await boot();
+  try {
+    await fetch(`http://127.0.0.1:${port}/api/submit`, {
+      method: "POST",
+      body: JSON.stringify({ answers: [{ question_id: "Q-1", choice: "A" }] })
+    });
+    const del = await fetch(`http://127.0.0.1:${port}/api/annotate/delete`, {
+      method: "POST",
+      body: JSON.stringify({ item_id: "Q-1", annotation_id: "A-1" })
+    });
+    assert.strictEqual(del.status, 409);
+  } finally {
+    close();
+  }
+});
+
 test("POST /api/correction → 200 and state exposes open_corrections", async () => {
   const { close, port } = await bootProduct();
   // Empty text → 400

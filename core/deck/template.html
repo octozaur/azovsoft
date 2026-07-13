@@ -47,7 +47,7 @@ border-color:var(--green);color:var(--green);background:var(--ink2);box-shadow:0
 place-items:center;text-align:center;color:var(--green);font:600 18px/1.8 var(--mono)}
 #overlay.on{display:grid}
 .corrbar{border:1.5px solid #c96d6d;border-left:5px solid #e07a7a;border-radius:8px;background:rgba(224,122,122,.08);padding:12px 16px;margin-bottom:18px;font:13px/1.6 var(--ui);color:var(--paper)} .corrbar b{color:#e07a7a;font:600 10px/1 var(--mono);letter-spacing:.2em;display:block;margin-bottom:6px} .corrfoot{margin-top:30px;display:flex;gap:8px;position:relative;z-index:10} .corrfoot textarea{flex:1;min-height:44px}
-.mddoc{border:1px solid var(--line2);border-radius:8px;background:#0d1526;margin-top:14px;overflow:hidden} .mdhead{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:rgba(29,44,79,.35);font:600 12px var(--mono);color:var(--cyan)} .mdbody{padding:14px 18px;font:14px/1.7 var(--ui);color:var(--paper)} .mdbody h1,.mdbody h2,.mdbody h3{color:#fff} .mdbody .mdcode{background:#0a101f;border:1px solid var(--line);border-radius:6px;padding:10px;font:12px/1.6 var(--mono);overflow:auto} .mdbody code{color:var(--cyan);background:rgba(105,210,255,.08);padding:1px 5px;border-radius:4px} .mdbody table{border-collapse:collapse;width:100%} .mdbody th,.mdbody td{border:1px solid var(--line);padding:6px 10px;font-size:13px} .mdbody blockquote{border-left:3px solid var(--amber);margin:8px 0;padding:4px 12px;color:var(--dim)} .mdbody mark{background:rgba(255,180,84,.25);color:inherit;border-bottom:1px dashed var(--amber)} .annpop{position:fixed;z-index:20;background:var(--ink2);border:1px solid var(--amber);border-radius:8px;padding:10px;display:none;box-shadow:0 10px 30px rgba(0,0,0,.5)} .annpop textarea{width:260px;min-height:60px} .annitem{border-left:3px solid var(--amber);padding:6px 10px;margin:6px 14px;font:12px/1.5 var(--ui);color:var(--dim)} .annitem b{color:var(--amber)}
+.mddoc{border:1px solid var(--line2);border-radius:8px;background:#0d1526;margin-top:14px;overflow:hidden} .mdhead{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:rgba(29,44,79,.35);font:600 12px var(--mono);color:var(--cyan)} .mdbody{padding:14px 18px;font:14px/1.7 var(--ui);color:var(--paper)} .mdbody h1,.mdbody h2,.mdbody h3{color:#fff} .mdbody .mdcode{background:#0a101f;border:1px solid var(--line);border-radius:6px;padding:10px;font:12px/1.6 var(--mono);overflow:auto} .mdbody code{color:var(--cyan);background:rgba(105,210,255,.08);padding:1px 5px;border-radius:4px} .mdbody table{border-collapse:collapse;width:100%} .mdbody th,.mdbody td{border:1px solid var(--line);padding:6px 10px;font-size:13px} .mdbody blockquote{border-left:3px solid var(--amber);margin:8px 0;padding:4px 12px;color:var(--dim)} .mdbody mark{background:rgba(255,180,84,.25);color:inherit;border-bottom:1px dashed var(--amber)} .annpop{position:fixed;z-index:20;background:var(--ink2);border:1px solid var(--amber);border-radius:8px;padding:10px;display:none;box-shadow:0 10px 30px rgba(0,0,0,.5)} .annpop textarea{width:260px;min-height:60px} .annitem{border-left:3px solid var(--amber);padding:6px 10px;margin:6px 14px;font:12px/1.5 var(--ui);color:var(--dim)} .annitem b{color:var(--amber)} .anndel{border:none;background:none;color:var(--mute);font:600 11px var(--mono);cursor:pointer;padding:0 4px;float:right;line-height:1} .anndel:hover{color:var(--amber)}
 .tts-slot{display:inline-flex;align-items:center;gap:6px;font:11px var(--mono)} .ttsbtn{padding:3px 8px;border:1px solid var(--line2);border-radius:4px;background:var(--ink2);color:var(--cyan);font:600 11px var(--mono);cursor:pointer;min-width:28px} .ttsbtn:hover{border-color:var(--cyan)} .tts-stop{padding:3px 7px;border:1px solid var(--line2);border-radius:4px;background:var(--ink2);color:var(--mute);font:11px var(--mono);cursor:pointer} .tts-stop:hover{color:var(--paper)} .tts-sel{padding:2px 5px;border:1px solid var(--line2);border-radius:4px;background:#0a101f;color:var(--paper);font:11px var(--mono);max-width:160px} .tts-lbl{color:var(--mute)} .tts-na{color:var(--mute);font:11px var(--mono)} .reading{outline:1px dashed var(--cyan);outline-offset:2px}
 </style>
 </head>
@@ -131,7 +131,18 @@ function applyAnnotations(itemEl, annotations) {
     const short = q.length > 60 ? q.slice(0, 60) + "…" : q;
     const div = document.createElement("div");
     div.className = "annitem";
-    div.innerHTML = `<b>«${esc(short)}»</b><br>${esc(ann.text)}`;
+    div.dataset.annId = ann.id;
+    div.dataset.itemId = docEl.dataset.item;
+    const delBtn = document.createElement("button");
+    delBtn.className = "anndel";
+    delBtn.textContent = "×";
+    delBtn.title = "Видалити анотацію";
+    div.appendChild(delBtn);
+    const bold = document.createElement("b");
+    bold.textContent = "«" + short + "»";
+    div.appendChild(bold);
+    div.appendChild(document.createTextNode(" "));
+    div.appendChild(document.createTextNode(ann.text));
     annlist.appendChild(div);
     const mdbody = docEl.querySelector(".mdbody");
     const located = findAndMark(mdbody, ann.quote, ann.prefix, ann.suffix);
@@ -285,7 +296,18 @@ async function main() {
       const short = entry.quote.length > 60 ? entry.quote.slice(0, 60) + "…" : entry.quote;
       const div = document.createElement("div");
       div.className = "annitem";
-      div.innerHTML = `<b>«${esc(short)}»</b><br>${esc(entry.text)}`;
+      div.dataset.annId = entry.id;
+      div.dataset.itemId = itemId;
+      const delBtn2 = document.createElement("button");
+      delBtn2.className = "anndel";
+      delBtn2.textContent = "×";
+      delBtn2.title = "Видалити анотацію";
+      div.appendChild(delBtn2);
+      const bold2 = document.createElement("b");
+      bold2.textContent = "«" + short + "»";
+      div.appendChild(bold2);
+      div.appendChild(document.createTextNode(" "));
+      div.appendChild(document.createTextNode(entry.text));
       annlist.appendChild(div);
       const mdbody = docEl.querySelector(".mdbody");
       const located = findAndMark(mdbody, entry.quote, entry.prefix, entry.suffix);
@@ -299,6 +321,34 @@ async function main() {
   });
 
   document.body.addEventListener("click", async (e) => {
+    const del = e.target.closest(".anndel");
+    if (del) {
+      const annitem = del.closest(".annitem");
+      if (!annitem) return;
+      const annId = annitem.dataset.annId;
+      const itemId2 = annitem.dataset.itemId;
+      if (!annId || !itemId2) return;
+      try {
+        const r = await fetch("/api/annotate/delete", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ item_id: itemId2, annotation_id: annId })
+        });
+        if (!r.ok) return;
+        // unwrap any <mark class="annmark"> that belongs to this annotation
+        const mddoc = annitem.closest(".mddoc");
+        if (mddoc) {
+          const mdbody = mddoc.querySelector(".mdbody");
+          if (mdbody) {
+            mdbody.querySelectorAll("mark.annmark").forEach((mark) => {
+              mark.replaceWith(...mark.childNodes);
+            });
+          }
+        }
+        annitem.remove();
+      } catch (_) { /* never crash */ }
+      return;
+    }
     const opt = e.target.closest(".opt");
     if (opt) {
       chosen[opt.dataset.item] = opt.dataset.label;

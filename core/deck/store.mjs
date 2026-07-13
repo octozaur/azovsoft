@@ -58,6 +58,16 @@ export class DeckStore {
     this.journal("annotated");
     return entry;
   }
+  removeAnnotation(itemId, annotationId) {
+    const item = this.#item(itemId);
+    const list = item.annotations || [];
+    const idx = list.findIndex((a) => a.id === annotationId);
+    if (idx === -1) throw new Error(`unknown annotation on item ${itemId}: ${annotationId}`);
+    const [removed] = list.splice(idx, 1);
+    this.#persist();
+    this.journal("annotation-removed");
+    return removed;
+  }
   addClarification(itemId, text) {
     const entry = { author: "human", text, ts: new Date().toISOString() };
     this.#item(itemId).clarification_thread.push(entry);
