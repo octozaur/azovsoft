@@ -1,0 +1,17 @@
+{
+  "deck_id": "deck-deck21-verify",
+  "mode": "review",
+  "submitted_at": "2026-07-13T14:45:16.340Z",
+  "answers": [
+    {
+      "question_id": "Q-DEL-001",
+      "choice": "Працює"
+    },
+    {
+      "question_id": "Q-VOICE-001",
+      "choice": "Працює погано, але поки залишаємо так",
+      "custom_text": "Працює погано, але поки залишаємо так"
+    }
+  ],
+  "annotations": []
+}
