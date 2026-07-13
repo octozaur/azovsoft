@@ -8,7 +8,67 @@
     "root_cause": "manifest templates lacked user-visible metadata fields and plugin validation ran only at milestone end, not at repo creation",
     "class": "harness",
     "fix": "added author to plugin.json and marketplace description (commit a8e8204)",
-    "prevention": { "type": "checklist", "ref": "run `claude plugin validate .` in P0 loop-install, before first commit" },
+    "prevention": {
+      "type": "checklist",
+      "ref": "run `claude plugin validate .` in P0 loop-install, before first commit"
+    },
     "status": "draft"
+  },
+  {
+    "id": "L-0002",
+    "date": "2026-07-11",
+    "change_id": "tetris-mvp",
+    "phase": "P4",
+    "symptom": "tasks without applicable unit-red (scaffold/prep) passed P3 with no trace (pilot T1, T7 — retro-caught by check-trajectory)",
+    "root_cause": "implement skill mandated red→green for every task but gave no legal path for non-TDD tasks — an obligation without a mechanism is silently ignored",
+    "class": "process",
+    "fix": "check-trajectory requires red+green OR note-file per task; implement skill mandates task-N-note.txt for non-TDD tasks",
+    "prevention": {
+      "type": "eval",
+      "ref": "core/checks/check-trajectory.mjs + skills/implement rule"
+    },
+    "fixtures": {
+      "red": "core/checks/fixtures/check-trajectory/red",
+      "green": "core/checks/fixtures/check-trajectory/green"
+    },
+    "status": "upstreamed"
+  },
+  {
+    "id": "L-0003",
+    "date": "2026-07-11",
+    "change_id": "tetris-mvp",
+    "phase": "P4",
+    "symptom": "an escrow row (NFR-1) never reached the human in the pilot G3 deck — accepted release without seeing one of 12 requirements explicitly",
+    "root_cause": "deck was assembled by the same session that made the change (maker=checker at deck-build); prose rule had no deterministic enforcement",
+    "class": "process",
+    "fix": "check-escrow-coverage: every escrow row must appear in the G3 deck, run after deck build before launch, with parser self-audit",
+    "prevention": {
+      "type": "eval",
+      "ref": "core/checks/check-escrow-coverage.mjs + skills/verify 2a"
+    },
+    "fixtures": {
+      "red": "core/checks/fixtures/check-escrow-coverage/red",
+      "green": "core/checks/fixtures/check-escrow-coverage/green"
+    },
+    "status": "upstreamed"
+  },
+  {
+    "id": "L-0004",
+    "date": "2026-07-11",
+    "change_id": "tetris-mvp",
+    "phase": "P0",
+    "symptom": "deck UI did not render body_md — constitution texts invisible to the human (pilot L-001)",
+    "root_cause": "deck schema gained body_md after template.html was written; no schema-vs-UI cross-check",
+    "class": "harness",
+    "fix": "template.html renders .bodymd pre-block; marker test guards it",
+    "prevention": {
+      "type": "eval",
+      "ref": "core/deck/test/template.test.mjs body_md test"
+    },
+    "fixtures": {
+      "red": "git:template-pre-fix",
+      "green": "core/deck/test/template.test.mjs#body_md"
+    },
+    "status": "upstreamed"
   }
 ]
